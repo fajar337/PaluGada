@@ -1,4 +1,5 @@
-﻿import { Tv, Music, Video, Brain, Palette, Cloud } from "lucide-react";
+import { english, englishCatalog } from "./lib/english.js";
+import { Tv, Music, Video, Brain, Palette, Cloud } from "lucide-react";
 
 export const RESELLER_TIERS = {
   Bronze: { min: 0, discount: 0.05, color: "#cd7f32" },
@@ -651,7 +652,7 @@ export const fmtIDR = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 export const getCurrency = (locale = "id") => locale === "jp" ? "JPY" : "IDR";
 
 export const fmtCurrency = (value, currencyOrLocale = "IDR") => {
-  const currency = currencyOrLocale === "jp" ? "JPY" : currencyOrLocale === "id" ? "IDR" : currencyOrLocale;
+  const currency = currencyOrLocale === "jp" ? "JPY" : ["id", "en"].includes(currencyOrLocale) ? "IDR" : currencyOrLocale;
   return new Intl.NumberFormat(currency === "JPY" ? "ja-JP" : "id-ID", {
     style: "currency",
     currency,
@@ -853,25 +854,27 @@ export const getPaymentDetail = (method) => PAYMENT_DETAILS[method] || PAYMENT_D
 export function getWhatsAppConfirmationUrl(order) {
   const payment = getPaymentDetail(order.buyer.method);
   const japanese = order.locale === "jp";
+  const label = order.locale === "en" ? english : (text) => text;
+  const planText = order.locale === "en" ? englishCatalog : (text) => text;
   const items = order.items
-    .map((item) => `- ${item.qty}x ${item.name}${item.plan ? ` - ${item.plan} (${item.duration})` : ""}`)
+    .map((item) => `- ${item.qty}x ${item.name}${item.plan ? ` - ${planText(item.plan)} (${planText(item.duration)})` : ""}`)
     .join("\n");
   const message = [
-    japanese ? "PaluGadaの注文のお支払いを確認していただきたいです。" : "Halo admin Palugada, saya ingin konfirmasi pembayaran.",
+    japanese ? "PaluGadaの注文のお支払いを確認していただきたいです。" : label("Halo admin Palugada, saya ingin konfirmasi pembayaran."),
     "",
     `Order ID: ${order.id}`,
-    `${japanese ? "お名前" : "Nama"}: ${order.buyer.name}`,
+    `${japanese ? "お名前" : label("Nama")}: ${order.buyer.name}`,
     `WhatsApp: ${order.buyer.wa}`,
-    `${japanese ? "決済方法" : "Metode"}: ${order.buyer.method}`,
-    `${japanese ? "口座名義" : "Atas Nama"}: ${payment.accountName}`,
-    `${japanese ? "送金先" : "Tujuan"}: ${payment.accountNumber}`,
-    order.coupon ? `${japanese ? "クーポン" : "Kupon"}: ${order.coupon.code} (-${fmtCurrency(order.discount, order.currency || "IDR")})` : null,
-    `${japanese ? "お支払い合計" : "Total"}: ${fmtCurrency(order.total, order.currency || "IDR")}`,
+    `${japanese ? "決済方法" : label("Metode")}: ${order.buyer.method}`,
+    `${japanese ? "口座名義" : label("Atas Nama")}: ${payment.accountName}`,
+    `${japanese ? "送金先" : label("Tujuan")}: ${payment.accountNumber}`,
+    order.coupon ? `${japanese ? "クーポン" : label("Kupon")}: ${order.coupon.code} (-${fmtCurrency(order.discount, order.currency || "IDR")})` : null,
+    `${japanese ? "お支払い合計" : label("Total")}: ${fmtCurrency(order.total, order.currency || "IDR")}`,
     "",
-    japanese ? "商品：" : "Produk:",
+    japanese ? "商品：" : label("Produk:"),
     items,
     "",
-    japanese ? "このチャットでお支払い明細をお送りします。" : "Saya akan kirim bukti transfer di chat ini.",
+    japanese ? "このチャットでお支払い明細をお送りします。" : label("Saya akan kirim bukti transfer di chat ini."),
   ].filter(Boolean).join("\n");
 
   return `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

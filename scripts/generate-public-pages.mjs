@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { fmtCurrency, getProductStartingPrice } from "../src/features/palugada/constants.js";
 import { createProductStructuredData } from "../src/features/palugada/lib/product-schema.js";
-import { SITE_NAME, SITE_ORIGIN, absoluteUrl, slugifyProduct } from "../src/features/palugada/lib/seo.js";
+import { englishCatalog } from "../src/features/palugada/lib/english.js";
+import { VIEW_METADATA_EN, SUPPORTED_LOCALES, SITE_NAME, SITE_ORIGIN, absoluteUrl, slugifyProduct } from "../src/features/palugada/lib/seo.js";
 import { loadPublicProducts } from "./product-source.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -51,7 +52,7 @@ function upsertAlternate(html, hreflang, value) {
 }
 
 function replacePublicMetadata(html, { locale, title, description, canonical, idAlternate, jpAlternate, type = "website", schema, noscriptContent }) {
-  let output = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${locale === "jp" ? "ja" : "id"}"`);
+  let output = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${locale === "jp" ? "ja" : locale}"`);
   output = output.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   output = replaceMeta(output, 'name="description"', description);
   output = replaceMeta(output, 'name="robots"', "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
@@ -65,6 +66,13 @@ function replacePublicMetadata(html, { locale, title, description, canonical, id
   output = replaceCanonical(output, canonical);
   output = upsertAlternate(output, "id-ID", idAlternate);
   output = upsertAlternate(output, "ja-JP", jpAlternate);
+  output = upsertAlternate(output, "en", idAlternate.replace("/id/", "/en/"));
+  if (locale === "en") {
+    output = replaceMeta(output, 'property="og:locale"', "en_US");
+    output = replaceMeta(output, 'name="keywords"', "premium accounts, digital subscriptions, Palugada Premium");
+    output = replaceMeta(output, 'property="og:image:alt"', VIEW_METADATA_EN.home.title);
+    output = replaceMeta(output, 'name="twitter:image:alt"', VIEW_METADATA_EN.home.title);
+  }
   output = upsertAlternate(output, "x-default", idAlternate);
   output = output.replace(
     /<script id="palugada-structured-data" type="application\/ld\+json">[\s\S]*?<\/script>/i,
@@ -88,10 +96,15 @@ function localizeBaseGraph(graph, locale) {
   return graph.map((source) => {
     const item = structuredClone(source);
     const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"]];
-    if (types.includes("WebSite")) item.inLanguage = japan ? "ja-JP" : "id-ID";
+    if (types.includes("WebSite")) {
+      item.inLanguage = japan ? "ja-JP" : locale === "en" ? "en" : "id-ID";
+      if (locale === "en" && item.potentialAction?.target) {
+        item.potentialAction.target.urlTemplate = SITE_ORIGIN + "/en/?q={search_term_string}";
+      }
+    }
     if (types.includes("Organization") && item.contactPoint) {
       item.contactPoint.areaServed = japan ? "JP" : "ID";
-      item.contactPoint.availableLanguage = [japan ? "ja" : "id"];
+      item.contactPoint.availableLanguage = [japan ? "ja" : locale];
     }
     if (types.includes("OnlineStore")) {
       item.currenciesAccepted = japan ? "JPY" : "IDR";
@@ -106,24 +119,25 @@ const templateSchemaMatch = template.match(/<script id="palugada-structured-data
 const templateSchema = JSON.parse(templateSchemaMatch?.[1] || "{}");
 const templateBaseGraph = getBaseGraph(templateSchema);
 const products = await loadPublicProducts();
-const locales = ["id", "jp"];
+const locales = SUPPORTED_LOCALES;
 let generatedPageCount = 0;
 
 for (const locale of locales) {
   const japan = locale === "jp";
   const baseGraph = localizeBaseGraph(templateBaseGraph, locale);
+  const en = locale === "en";
   const homeCanonical = absoluteUrl(`/${locale}/`);
   const homeHtml = replacePublicMetadata(template, {
     locale,
-    title: japan ? `プレミアムアカウントをお手頃価格で | ${SITE_NAME}` : `Akun Premium Murah & Terpercaya | ${SITE_NAME}`,
-    description: japan
+    title: en ? VIEW_METADATA_EN.home.title : japan ? `プレミアムアカウントをお手頃価格で | ${SITE_NAME}` : `Akun Premium Murah & Terpercaya | ${SITE_NAME}`,
+    description: en ? VIEW_METADATA_EN.home.description : japan
       ? "Netflix、ChatGPT Plus、Spotify、YouTube Premium、Canva Proなどのプレミアムサービスを保証付きで購入できます。"
       : "Beli akun premium murah dan terpercaya di Palugada Premium. Tersedia Netflix, ChatGPT Plus, Spotify, YouTube Premium, Canva Pro, dan lainnya.",
     canonical: homeCanonical,
     idAlternate: absoluteUrl("/id/"),
     jpAlternate: absoluteUrl("/jp/"),
     schema: { "@context": "https://schema.org", "@graph": baseGraph },
-    noscriptContent: japan
+    noscriptContent: en ? "<h1>Palugada Premium</h1><p>Affordable premium accounts with warranty coverage.</p>" : japan
       ? "<h1>Palugada Premium</h1><p>保証付きのプレミアムサービスをお手頃価格で購入できます。</p>"
       : "<h1>Palugada Premium</h1><p>Akun premium murah dan bergaransi.</p>",
   });
@@ -137,10 +151,10 @@ for (const locale of locales) {
     const canonical = absoluteUrl(`/${locale}/produk/${slug}/`);
     const idAlternate = absoluteUrl(`/id/produk/${slug}/`);
     const jpAlternate = absoluteUrl(`/jp/produk/${slug}/`);
-    const title = japan
+    const title = en ? `${product.name} plans and pricing | ${SITE_NAME}` : japan
       ? `${product.name} 保証付き | ${SITE_NAME}`
       : `${product.name} Murah & Bergaransi | ${SITE_NAME}`;
-    const description = truncateDescription(japan
+    const description = truncateDescription(en ? `Buy ${product.name} at Palugada Premium. ${englishCatalog(product.description || product.tagline)}` : japan
       ? `${product.name}をPalugada Premiumで購入できます。用途に合うプランを選べて、保証付きで安心してご利用いただけます。`
       : `Beli ${product.name} murah dan terpercaya di Palugada Premium. ${product.description || product.tagline || "Akun premium bergaransi dengan proses mudah melalui WhatsApp."}`);
     const schemaProduct = japan
@@ -156,8 +170,8 @@ for (const locale of locales) {
           "@type": "BreadcrumbList",
           "@id": `${canonical}#breadcrumb`,
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: japan ? "ホーム" : "Beranda", item: homeCanonical },
-            { "@type": "ListItem", position: 2, name: japan ? "カタログ" : "Katalog", item: `${homeCanonical}#katalog` },
+            { "@type": "ListItem", position: 1, name: japan ? "ホーム" : locale === "en" ? "Home" : "Beranda", item: homeCanonical },
+            { "@type": "ListItem", position: 2, name: japan ? "カタログ" : locale === "en" ? "Catalog" : "Katalog", item: `${homeCanonical}#katalog` },
             { "@type": "ListItem", position: 3, name: product.name, item: canonical },
           ],
         },
@@ -172,7 +186,7 @@ for (const locale of locales) {
       jpAlternate,
       type: "product",
       schema,
-      noscriptContent: `<h1>${escapeHtml(product.name)}</h1><p>${escapeHtml(description)}</p><p>${japan ? "最低価格" : "Harga mulai"} ${escapeHtml(fmtCurrency(getProductStartingPrice(product, [], locale), locale))}</p>`,
+      noscriptContent: `<h1>${escapeHtml(product.name)}</h1><p>${escapeHtml(description)}</p><p>${japan ? "最低価格" : en ? "From" : "Harga mulai"} ${escapeHtml(fmtCurrency(getProductStartingPrice(product, [], locale), locale))}</p>`,
     });
     const directory = resolve(distDirectory, locale, "produk", slug);
     await mkdir(directory, { recursive: true });
@@ -189,23 +203,23 @@ for (const locale of locales) {
         "@type": "BreadcrumbList",
         "@id": `${resellerCanonical}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: japan ? "ホーム" : "Beranda", item: homeCanonical },
-          { "@type": "ListItem", position: 2, name: japan ? "リセラープログラム" : "Program Reseller", item: resellerCanonical },
+          { "@type": "ListItem", position: 1, name: japan ? "ホーム" : locale === "en" ? "Home" : "Beranda", item: homeCanonical },
+          { "@type": "ListItem", position: 2, name: japan ? "リセラープログラム" : locale === "en" ? "Reseller program" : "Program Reseller", item: resellerCanonical },
         ],
       },
     ],
   };
   const resellerHtml = replacePublicMetadata(template, {
     locale,
-    title: japan ? `リセラープログラム | ${SITE_NAME}` : `Program Reseller Akun Premium | ${SITE_NAME}`,
-    description: japan
+    title: en ? VIEW_METADATA_EN["reseller-register"].title : japan ? `リセラープログラム | ${SITE_NAME}` : `Program Reseller Akun Premium | ${SITE_NAME}`,
+    description: en ? VIEW_METADATA_EN["reseller-register"].description : japan
       ? "Palugada Premiumのリセラープログラムに登録して、再販売向けの特別価格をご利用いただけます。"
       : "Daftar program reseller Palugada Premium dan dapatkan harga khusus untuk menjual kembali akun premium murah.",
     canonical: resellerCanonical,
     idAlternate: absoluteUrl("/id/reseller/daftar/"),
     jpAlternate: absoluteUrl("/jp/reseller/daftar/"),
     schema: resellerSchema,
-    noscriptContent: japan
+    noscriptContent: en ? "<h1>Reseller program</h1><p>Join the Palugada Premium reseller program.</p>" : japan
       ? "<h1>Palugada Premium リセラープログラム</h1><p>再販売向けの特別価格をご利用いただけます。</p>"
       : "<h1>Program Reseller Palugada Premium</h1><p>Daftar program reseller akun premium untuk mendapatkan harga khusus dan margin penjualan kembali.</p>",
   });

@@ -33,7 +33,7 @@ import {
   getProductStartingCompareAt,
   getWhatsAppConfirmationUrl,
 } from "../constants";
-import { STORE_FAQS, STORE_FAQS_JA } from "../lib/seo";
+import { STORE_FAQS, STORE_FAQS_EN, STORE_FAQS_JA } from "../lib/seo";
 import { localizeCatalogText, localizeReview, translate, useI18n } from "../lib/i18n";
 import { Field, ProductIcon } from "./shared";
 
@@ -55,7 +55,7 @@ export function Home({
   onJoinReseller,
   onOpenRegionPicker,
 }) {
-  const { t, isJapanese, product: localizeProduct, catalogText, money } = useI18n();
+  const { isEnglish, t, isJapanese, product: localizeProduct, catalogText, money } = useI18n();
   const [quickProduct, setQuickProduct] = useState(null);
   const [sortBy, setSortBy] = useState("featured");
   const [guaranteeOnly, setGuaranteeOnly] = useState(false);
@@ -100,8 +100,8 @@ export function Home({
           <div className="flex items-center justify-between mb-12 mono text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--ink-dim)" }}>
             <div className="flex items-center gap-1">
               <span>{isJapanese ? "創業 2024 —" : "EST. 2024 —"}</span>
-              <button type="button" onClick={onOpenRegionPicker} className="region-trigger inline-flex items-center gap-1" aria-label={isJapanese ? "地域を選択" : "Pilih wilayah"}>
-                {locale === "jp" ? "日本" : "Indonesia"}
+              <button type="button" onClick={onOpenRegionPicker} className="region-trigger inline-flex items-center gap-1" aria-label={isJapanese ? "地域を選択" : t("Pilih wilayah")}>
+                {locale === "jp" ? "日本" : locale === "en" ? "Global" : "Indonesia"}
                 <ChevronDown className="w-3 h-3" aria-hidden="true" />
               </button>
             </div>
@@ -119,6 +119,7 @@ export function Home({
                 {isJapanese ? (
                   <>欲しいもの、<br /><span className="serif-italic normal-case" style={{ fontWeight: 500 }}>ここに</span>ある。</>
                 ) : (
+                  isEnglish ? <>You <span style={{ color: "var(--accent)" }}>want it</span>,<br /><span className="serif-italic normal-case" style={{ fontWeight: 500 }}>we’ve</span> got it.</> :
                   <>Apa <span style={{ color: "var(--accent)" }}>lu mau</span>,<br /><span className="serif-italic normal-case" style={{ fontWeight: 500 }}>gua</span> ada.</>
                 )}
               </h1>
@@ -159,7 +160,7 @@ export function Home({
                   <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{catalogText(featuredProduct?.category)}</div>
                   {featuredProduct?.id === "__promo_disabled__" && (
                     <div className="inline-flex mb-3 px-2.5 py-1 rounded-full text-[9px] mono uppercase tracking-widest font-bold" style={{ background: "var(--accent)", color: "white" }}>
-                      Grand Opening • 1 Hari
+                      {catalogText("Grand Opening • 1 Hari")}
                     </div>
                   )}
                   <h2 className="serif text-3xl uppercase pr-16 mb-2" style={{ fontWeight: 700 }}>{featuredProduct?.name}</h2>
@@ -192,7 +193,7 @@ export function Home({
               </div>
               <div>
                 <div className="serif text-2xl sm:text-3xl" style={{ fontWeight: 500 }}>
-                  {isJapanese ? <>リセラー登録で<span className="serif-italic" style={{ color: "var(--accent)" }}>最大10%オフ</span></> : <>Jadi <span className="serif-italic" style={{ color: "var(--accent)" }}>reseller</span> & dapatkan diskon hingga 10%</>}
+                  {isJapanese ? <>リセラー登録で<span className="serif-italic" style={{ color: "var(--accent)" }}>最大10%オフ</span></> : isEnglish ? <>Become a <span className="serif-italic" style={{ color: "var(--accent)" }}>reseller</span> & save up to 10%</> : <>Jadi <span className="serif-italic" style={{ color: "var(--accent)" }}>reseller</span> & dapatkan diskon hingga 10%</>}
                 </div>
                 <div className="text-sm mt-1" style={{ color: "var(--ink-dim)" }}>
                   {t("Tier Bronze • Silver • Gold — semakin sering belanja, semakin besar margin")}
@@ -212,7 +213,7 @@ export function Home({
             <div className="flex items-center gap-3 text-sm">
               <Crown className="w-5 h-5" style={{ color: RESELLER_TIERS[reseller.tier]?.color }} />
               <span>
-                {isJapanese ? <>リセラー価格 <strong>({reseller.tier})</strong> — すべての価格に{Math.round(RESELLER_TIERS[reseller.tier].discount * 100)}%割引が適用されています</> : <>Mode reseller aktif <strong>({reseller.tier})</strong> — semua harga sudah termasuk diskon {Math.round(RESELLER_TIERS[reseller.tier].discount * 100)}%</>}
+                {isJapanese ? <>リセラー価格 <strong>({reseller.tier})</strong> — すべての価格に{Math.round(RESELLER_TIERS[reseller.tier].discount * 100)}%割引が適用されています</> : isEnglish ? <>Reseller mode active <strong>({reseller.tier})</strong> — all prices include a discount of {Math.round(RESELLER_TIERS[reseller.tier].discount * 100)}%</> : <>Mode reseller aktif <strong>({reseller.tier})</strong> — semua harga sudah termasuk diskon {Math.round(RESELLER_TIERS[reseller.tier].discount * 100)}%</>}
               </span>
             </div>
           </div>
@@ -229,7 +230,7 @@ export function Home({
               {t("Katalog Pilihan")}
             </div>
             <h2 className="serif leading-none tracking-tight" style={{ fontSize: "clamp(3rem, 6vw, 5rem)", fontWeight: 500 }}>
-              {isJapanese ? <>商品<span className="serif-italic">一覧。</span></> : <>Daftar <span className="serif-italic">isi.</span></>}
+              {isJapanese ? <>商品<span className="serif-italic">一覧。</span></> : isEnglish ? <>App <span className="serif-italic">catalog.</span></> : <>Daftar <span className="serif-italic">isi.</span></>}
             </h2>
           </div>
           <div className="lg:col-span-6 lg:text-right">
@@ -242,7 +243,7 @@ export function Home({
         </div>
 
         <nav
-          aria-label={isJapanese ? "商品カテゴリーで絞り込む" : "Filter kategori produk"}
+          aria-label={isJapanese ? "商品カテゴリーで絞り込む" : t("Filter kategori produk")}
           className="flex gap-2 overflow-x-auto pb-4 scrollbar mb-4 ios-scroll"
           style={{ touchAction: "pan-x pan-y pinch-zoom", overscrollBehaviorX: "contain", overscrollBehaviorY: "auto" }}
         >
@@ -311,7 +312,7 @@ export function Home({
         </div>
 
         <div
-          className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-proximity ios-scroll scrollbar -mx-6 px-6 sm:mx-0 sm:px-0 pb-20 filter-fade"
+          className="grid grid-flow-col sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-proximity ios-scroll scrollbar -mx-6 px-6 sm:mx-0 sm:px-0 pb-20 filter-fade"
           style={{ touchAction: "pan-x pan-y pinch-zoom", overscrollBehaviorX: "contain", overscrollBehaviorY: "auto" }}
         >
           {filtered.map((product, index) => (
@@ -319,6 +320,7 @@ export function Home({
               key={product.id}
               className="min-w-[84vw] max-w-[84vw] snap-center sm:min-w-0 sm:max-w-none"
               product={localizeProduct(product)}
+              badge={isEnglish ? getProductBadge(product, promos) : undefined}
               promos={promos}
               reviews={reviews.filter((review) => review.productId === product.id)}
               reseller={reseller}
@@ -356,7 +358,7 @@ export function Home({
       )}
 
       <section className="max-w-7xl mx-auto px-6 pb-8">
-        <h2 className="sr-only">{isJapanese ? "購入と保証についてのよくある質問" : "Pertanyaan umum tentang pembelian dan garansi"}</h2>
+        <h2 className="sr-only">{isJapanese ? "購入と保証についてのよくある質問" : t("Pertanyaan umum tentang pembelian dan garansi")}</h2>
         <FAQAccordion />
       </section>
 
@@ -369,7 +371,7 @@ export function Home({
 
 function ClosedStoreNotice({ reason, reasonJa }) {
   const { t, isJapanese } = useI18n();
-  const message = (isJapanese ? reasonJa : reason)?.trim() || t("Toko sedang tutup sementara. Silakan cek lagi nanti.");
+  const message = (isJapanese ? reasonJa : t(reason))?.trim() || t("Toko sedang tutup sementara. Silakan cek lagi nanti.");
 
   return (
     <section className="border-b" style={{ borderColor: "var(--line)", background: "var(--bg-3)" }}>
@@ -389,7 +391,7 @@ function ClosedStoreNotice({ reason, reasonJa }) {
 }
 
 function ProductRequestSection({ onRequestProduct }) {
-  const { isJapanese } = useI18n();
+  const { t, isEnglish, isJapanese } = useI18n();
   const [name, setName] = useState("");
   const [wa, setWa] = useState("");
   const [appName, setAppName] = useState("");
@@ -412,34 +414,34 @@ function ProductRequestSection({ onRequestProduct }) {
     <section id="request-produk" className="max-w-7xl mx-auto px-6 pb-20">
       <div className="paper-card overflow-hidden grid lg:grid-cols-12">
         <div className="lg:col-span-5 p-8 lg:p-10" style={{ background: "var(--ink)", color: "var(--bg)" }}>
-          <div className="text-[10px] mono uppercase tracking-widest mb-4 opacity-70">{isJapanese ? "商品リクエスト" : "Request Produk"}</div>
+          <div className="text-[10px] mono uppercase tracking-widest mb-4 opacity-70">{isJapanese ? "商品リクエスト" : t("Request Produk")}</div>
           <h2 className="serif leading-none mb-5" style={{ fontSize: isJapanese ? "clamp(2.4rem, 4.5vw, 3.5rem)" : "clamp(2.5rem, 5vw, 4.5rem)", fontWeight: 500 }}>
-            {isJapanese ? <>欲しいアプリが<span className="serif-italic">見つからない？</span></> : <>App yang dicari <span className="serif-italic">belum ada?</span></>}
+            {isJapanese ? <>欲しいアプリが<span className="serif-italic">見つからない？</span></> : isEnglish ? <>Can’t find <span className="serif-italic">your app?</span></> : <>App yang dicari <span className="serif-italic">belum ada?</span></>}
           </h2>
           <p className="text-sm leading-relaxed opacity-75">
-            {isJapanese ? "こちらからリクエストしてください。在庫と価格を確認し、提供可能な場合はWhatsAppでご連絡します。" : "Isi request di sini. Admin bakal cek ketersediaan, harga, dan kabarin kamu lewat WhatsApp kalau produknya bisa disediakan."}
+            {isJapanese ? "こちらからリクエストしてください。在庫と価格を確認し、提供可能な場合はWhatsAppでご連絡します。" : t("Isi request di sini. Admin bakal cek ketersediaan, harga, dan kabarin kamu lewat WhatsApp kalau produknya bisa disediakan.")}
           </p>
         </div>
 
         <form onSubmit={submit} className="lg:col-span-7 p-8 lg:p-10 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
-          <Field label={isJapanese ? "お名前" : "Nama"} value={name} onChange={setName} placeholder={isJapanese ? "お名前" : "Nama kamu"} />
+          <Field label={isJapanese ? "お名前" : t("Nama")} value={name} onChange={setName} placeholder={isJapanese ? "お名前" : t("Nama kamu")} />
             <Field label="WhatsApp" value={wa} onChange={setWa} placeholder="08xxxxxxxxxx" />
           </div>
-          <Field label={isJapanese ? "お探しのサービス" : "Nama Apps Premium"} value={appName} onChange={setAppName} placeholder={isJapanese ? "例：Disney+、Vidio、WPS" : "Contoh: Disney+, Vidio, WPS, dll"} />
+          <Field label={isJapanese ? "お探しのサービス" : t("Nama Apps Premium")} value={appName} onChange={setAppName} placeholder={isJapanese ? "例：Disney+、Vidio、WPS" : t("Contoh: Disney+, Vidio, WPS, dll")} />
           <div>
-            <label htmlFor="product-request-note" className="block text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "備考" : "Catatan"}</label>
+            <label htmlFor="product-request-note" className="block text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "備考" : t("Catatan")}</label>
             <textarea
               id="product-request-note"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder={isJapanese ? "利用期間、プラン、予算などをご記入ください…" : "Tulis durasi, jenis akun, budget, atau request khusus..."}
+              placeholder={isJapanese ? "利用期間、プラン、予算などをご記入ください…" : t("Tulis durasi, jenis akun, budget, atau request khusus...")}
               className="w-full min-h-28 px-4 py-3 rounded-2xl border bg-white text-sm focus:outline-none resize-y"
               style={{ borderColor: "var(--line)" }}
             />
           </div>
           <button type="submit" disabled={!name.trim() || !wa.trim() || !appName.trim()} className="px-6 py-3 rounded-full font-semibold text-sm disabled:opacity-40" style={{ background: "var(--accent)", color: "white" }}>
-            {isJapanese ? "リクエストを送信" : "Kirim Request"}
+            {isJapanese ? "リクエストを送信" : t("Kirim Request")}
           </button>
         </form>
       </div>
@@ -448,12 +450,12 @@ function ProductRequestSection({ onRequestProduct }) {
 }
 
 function CombinedReviewsSection({ reviews, products }) {
-  const { isJapanese, locale } = useI18n();
+  const { t, isEnglish, isJapanese, locale } = useI18n();
   const allReviews = [...reviews]
     .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime())
     .map((review) => ({
       ...localizeReview(review, locale),
-      productName: products.find((product) => product.id === review.productId)?.name || (isJapanese ? "商品" : "Produk"),
+      productName: products.find((product) => product.id === review.productId)?.name || (isJapanese ? "商品" : t("Produk")),
     }));
 
   return (
@@ -462,22 +464,22 @@ function CombinedReviewsSection({ reviews, products }) {
         <div>
           <div className="text-xs mono uppercase tracking-widest mb-3 flex items-center gap-3" style={{ color: "var(--accent)" }}>
             <span className="w-8 h-px" style={{ background: "var(--accent)" }}></span>
-            {isJapanese ? "すべてのレビュー" : "Semua Review"}
+            {isJapanese ? "すべてのレビュー" : t("Semua Review")}
           </div>
           <h2 className="serif leading-none" style={{ fontSize: "clamp(2.7rem, 5vw, 4.5rem)", fontWeight: 500 }}>
-            {isJapanese ? <>お客様の<span className="serif-italic">声。</span></> : <>Suara <span className="serif-italic">pembeli.</span></>}
+            {isJapanese ? <>お客様の<span className="serif-italic">声。</span></> : isEnglish ? <>Customer <span className="serif-italic">reviews.</span></> : <>Suara <span className="serif-italic">pembeli.</span></>}
           </h2>
         </div>
         <div className="text-sm" style={{ color: "var(--ink-dim)" }}>
-          {allReviews.length} {isJapanese ? "件" : "ulasan gabungan"}
+          {allReviews.length} {isJapanese ? "件" : t("ulasan gabungan")}
         </div>
       </div>
 
       {allReviews.length === 0 ? (
         <div className="paper-card p-10 text-center">
-          <div className="serif text-3xl serif-italic mb-3" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "レビューはまだありません…" : "belum ada ulasan…"}</div>
+          <div className="serif text-3xl serif-italic mb-3" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "レビューはまだありません…" : t("belum ada ulasan…")}</div>
           <p className="text-sm" style={{ color: "var(--ink-dim)" }}>
-            {isJapanese ? "投稿されたレビューはこちらに表示されます。" : "Nanti review dari semua produk akan muncul di sini dalam satu tempat."}
+            {isJapanese ? "投稿されたレビューはこちらに表示されます。" : t("Nanti review dari semua produk akan muncul di sini dalam satu tempat.")}
           </p>
         </div>
       ) : (
@@ -494,7 +496,7 @@ function CombinedReviewsSection({ reviews, products }) {
                   </div>
                   <h3 className="serif text-2xl leading-none mb-2" style={{ fontWeight: 500 }}>{review.name}</h3>
                   <div className="text-xs mono uppercase tracking-widest" style={{ color: "var(--ink-dim)" }}>
-                    {new Date(review.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : "id-ID", {
+                    {new Date(review.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : locale === "en" ? "en" : "id-ID", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -516,10 +518,10 @@ function CombinedReviewsSection({ reviews, products }) {
 
               {review.adminReply && (
                 <div className="rounded-2xl border p-4" style={{ borderColor: "var(--line)", background: "var(--bg-3)" }}>
-                  <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--accent)" }}>{isJapanese ? "ストアからの返信" : "Balasan Admin"}</div>
+                  <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--accent)" }}>{isJapanese ? "ストアからの返信" : t("Balasan Admin")}</div>
                   <p className="text-sm leading-relaxed mb-2" style={{ color: "var(--ink-dim)" }}>{review.adminReply.message}</p>
                   <div className="text-[10px] mono uppercase tracking-widest" style={{ color: "var(--ink-dim)" }}>
-                    {new Date(review.adminReply.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : "id-ID", {
+                    {new Date(review.adminReply.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : locale === "en" ? "en" : "id-ID", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -538,7 +540,7 @@ function CombinedReviewsSection({ reviews, products }) {
 }
 
 function PolicySection() {
-  const { isJapanese } = useI18n();
+  const { t, isEnglish, isJapanese } = useI18n();
   const policies = isJapanese ? [
     { id: "cara-order", title: "注文方法", items: ["商品、プラン、期間を選び、購入手続きへ進みます。", "選択した方法で支払い、WhatsAppでご連絡ください。", "入金確認後、アカウントまたはアクセス情報をお送りします。"] },
     { id: "garansi", title: "保証・返金", items: ["保証付きプランは、利用期間の3分の2まで保証します。", "保証なしと表示されたプランは保証対象外です。", "利用規約違反によらないアカウント不具合が保証対象です。", "条件を満たす場合、交換または商品代金の50%を返金します。"] },
@@ -588,20 +590,20 @@ function PolicySection() {
     <section className="max-w-7xl mx-auto px-6 pb-20">
       <div className="text-xs mono uppercase tracking-widest mb-3 flex items-center gap-3" style={{ color: "var(--accent)" }}>
         <span className="w-8 h-px" style={{ background: "var(--accent)" }}></span>
-        {isJapanese ? "ストアポリシー" : "Kebijakan Toko"}
+        {isJapanese ? "ストアポリシー" : t("Kebijakan Toko")}
       </div>
       <h2 className="serif leading-none mb-8" style={{ fontSize: "clamp(2.75rem, 5vw, 4.75rem)", fontWeight: 500 }}>
-        {isJapanese ? <>安心して<span className="serif-italic">ご利用いただくために。</span></> : <>Biar sama-sama <span className="serif-italic">jelas.</span></>}
+        {isJapanese ? <>安心して<span className="serif-italic">ご利用いただくために。</span></> : isEnglish ? <>What to <span className="serif-italic">know.</span></> : <>Biar sama-sama <span className="serif-italic">jelas.</span></>}
       </h2>
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         {policies.map((policy) => (
           <article key={policy.id} id={policy.id} className="paper-card p-6 scroll-mt-28">
-            <h3 className="text-[10px] mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{policy.title}</h3>
+            <h3 className="text-[10px] mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{t(policy.title)}</h3>
             <ul className="space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-dim)" }}>
               {policy.items.map((item) => (
                 <li key={item} className="flex gap-2">
                   <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--accent)" }} />
-                  <span>{item}</span>
+                  <span>{t(item)}</span>
                 </li>
               ))}
             </ul>
@@ -613,17 +615,17 @@ function PolicySection() {
 }
 
 function WebAppPromoSection() {
-  const { isJapanese } = useI18n();
+  const { t, isJapanese } = useI18n();
   return (
     <section className="max-w-7xl mx-auto px-6 pt-12 pb-6">
       <div className="paper-card p-8 sm:p-10 lg:p-14">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7">
             <p className="text-sm sm:text-base leading-relaxed max-w-3xl mb-6" style={{ color: "var(--ink-dim)" }}>
-              {isJapanese ? "PaluGadaをホーム画面に追加すれば、カタログ、在庫、プラン選択、注文、追跡にすぐアクセスできます。" : "Akses PaluGada lebih cepat langsung dari HP kamu. Buka katalog aplikasi premium, cek stok, pilih plan, buat pesanan, dan lacak order dalam satu web app yang ringan. Simpan ke home screen biar terasa seperti aplikasi sendiri dan lebih praktis buat belanja kapan saja."}
+              {isJapanese ? "PaluGadaをホーム画面に追加すれば、カタログ、在庫、プラン選択、注文、追跡にすぐアクセスできます。" : t("Akses PaluGada lebih cepat langsung dari HP kamu. Buka katalog aplikasi premium, cek stok, pilih plan, buat pesanan, dan lacak order dalam satu web app yang ringan. Simpan ke home screen biar terasa seperti aplikasi sendiri dan lebih praktis buat belanja kapan saja.")}
             </p>
             <h2 className="serif text-3xl sm:text-4xl leading-none uppercase mb-6" style={{ fontWeight: 700 }}>
-              {isJapanese ? "PaluGadaをもっと手軽に！" : "Buka PaluGada lebih cepat!"}
+              {isJapanese ? "PaluGadaをもっと手軽に！" : t("Buka PaluGada lebih cepat!")}
             </h2>
             <a
               href="https://www.mediafire.com/file/rmlsttad7a27m6g/PaluGada_Premium_v1.0.0.APK/file"
@@ -645,12 +647,12 @@ function WebAppPromoSection() {
             </p>
             <div className="mt-6 rounded-[2rem] border p-5 sm:p-6 text-left" style={{ borderColor: "var(--line)", background: "var(--bg)" }}>
               <div className="text-[10px] mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>
-                {isJapanese ? "スマートフォンでの使い方" : "Tips Mobile"}
+                {isJapanese ? "スマートフォンでの使い方" : t("Tips Mobile")}
               </div>
               <ul className="space-y-3 text-sm leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-                <li>{isJapanese ? "ホーム画面に追加すれば、ワンタップで開けます。" : "Simpan website ke home screen biar aksesnya satu tap."}</li>
-                <li>{isJapanese ? "スマートフォンから注文、配送状況の確認、レビューの閲覧ができます。" : "Checkout, lacak order, dan lihat review tetap nyaman di mobile."}</li>
-                <li>{isJapanese ? "最新の商品情報はブラウザからいつでも確認できます。" : "Semua update produk premium selalu tersedia langsung dari browser."}</li>
+                <li>{isJapanese ? "ホーム画面に追加すれば、ワンタップで開けます。" : t("Simpan website ke home screen biar aksesnya satu tap.")}</li>
+                <li>{isJapanese ? "スマートフォンから注文、配送状況の確認、レビューの閲覧ができます。" : t("Checkout, lacak order, dan lihat review tetap nyaman di mobile.")}</li>
+                <li>{isJapanese ? "最新の商品情報はブラウザからいつでも確認できます。" : t("Semua update produk premium selalu tersedia langsung dari browser.")}</li>
               </ul>
             </div>
           </div>
@@ -661,9 +663,9 @@ function WebAppPromoSection() {
 }
 
 function FAQAccordion() {
-  const { isJapanese } = useI18n();
+  const { isEnglish, isJapanese } = useI18n();
   const [open, setOpen] = useState("faq");
-  const faqItems = isJapanese ? STORE_FAQS_JA : STORE_FAQS;
+  const faqItems = isJapanese ? STORE_FAQS_JA : isEnglish ? STORE_FAQS_EN : STORE_FAQS;
 
   return (
     <div className="paper-card divide-y" style={{ borderColor: "var(--line)" }}>
@@ -690,16 +692,15 @@ function FAQAccordion() {
   );
 }
 
-export function ProductCard({ product, promos = [], reviews = [], reseller, effectivePrice, compareAtPrice = 0, onOpen, onPickPlan, onAdd, storeClosed = false, delay = 0, index = 0, className = "" }) {
+export function ProductCard({ product, promos = [], badge = getProductBadge(product, promos), reviews = [], reseller, effectivePrice, compareAtPrice = 0, onOpen, onPickPlan, onAdd, storeClosed = false, delay = 0, index = 0, className = "" }) {
   const { t, isJapanese, money } = useI18n();
   const Icon = ICONS[product.icon] || Sparkles;
   const num = String(index + 1).padStart(3, "0");
   const reviewSummary = getReviewSummary(reviews);
-  const badge = getProductBadge(product, promos);
 
   return (
     <article
-      className={`group relative cursor-pointer slidein hover-lift overflow-hidden flex flex-col ${className}`.trim()}
+      className={`group relative cursor-pointer slidein hover-lift overflow-hidden grid row-span-6 grid-rows-subgrid gap-y-0 ${className}`.trim()}
       style={{ animationDelay: `${delay}s`, background: "var(--bg-2)", border: "1.5px solid var(--ink)" }}
       onClick={onOpen}
     >
@@ -712,30 +713,35 @@ export function ProductCard({ product, promos = [], reviews = [], reseller, effe
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-12 focus:z-20 focus:rounded-full focus:px-4 focus:py-2 focus:text-xs focus:font-semibold"
         style={{ background: "var(--ink)", color: "var(--bg)" }}
       >
-        {isJapanese ? "詳細を見る" : "Lihat detail"} {product.name}
+        {isJapanese ? "詳細を見る" : t("Lihat detail")} {product.name}
       </button>
-      <div className="flex items-center justify-between px-5 py-2.5 border-b mono text-[10px] uppercase tracking-[0.15em]" style={{ borderColor: "var(--ink)", background: "var(--bg-3)" }}>
-        <span style={{ color: "var(--ink)", fontWeight: 600 }}>SKU/{num}</span>
+      <div className="flex items-center justify-between px-5 py-1.5 border-b mono text-[10px] uppercase tracking-[0.15em]" style={{ borderColor: "var(--ink)", background: "var(--bg-3)" }}>
+        <span className="flex items-center gap-2" style={{ color: "var(--ink)", fontWeight: 600 }}>
+          <img src="/palugada.svg" width="26" height="26" alt="" />
+          SKU/{num}
+        </span>
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: product.stock > 5 ? "#16a34a" : "var(--accent)" }}></span>
           <span style={{ color: "var(--ink-dim)" }}>{t(product.stock > 0 ? "READY" : "HABIS")}</span>
         </span>
       </div>
 
-      <div className="p-6 pb-5 relative flex-1">
+      <div className="p-6 pb-5 relative grid row-span-4 grid-rows-subgrid gap-y-0">
         <div className="absolute top-5 right-5">
           <div className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg" style={{ background: product.color, boxShadow: `0 8px 24px -8px ${product.color}80` }}>
             <Icon className="w-7 h-7" style={{ color: "white" }} strokeWidth={2.2} />
           </div>
         </div>
 
-        <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{product.category}</div>
-        {badge && (
-          <div className="inline-flex mb-3 px-2.5 py-1 rounded-full text-[9px] mono uppercase tracking-widest font-bold" style={{ background: "var(--ink)", color: "var(--bg)" }}>
-            {t(badge)}
-          </div>
-        )}
-        <h3 className="serif text-3xl leading-[0.95] pr-16 mb-2 uppercase" style={{ fontWeight: 700 }}>{product.name}</h3>
+        <div className="min-h-[60px] pr-16">
+          <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{product.category}</div>
+          {badge && (
+            <div className="inline-flex mb-3 px-2.5 py-1 rounded-full text-[9px] mono uppercase tracking-widest font-bold" style={{ background: "var(--ink)", color: "var(--bg)" }}>
+              {t(badge)}
+            </div>
+          )}
+        </div>
+        <h3 className="serif text-3xl leading-[0.95] mb-2 uppercase [overflow-wrap:anywhere]" style={{ fontWeight: 700 }}>{product.name}</h3>
         <p className="text-sm leading-snug" style={{ color: "var(--ink-dim)" }}>{product.tagline}</p>
 
         <div className="grid grid-cols-3 gap-1 mt-5 py-3 border-y-2 border-dashed" style={{ borderColor: "var(--line)" }}>
@@ -749,13 +755,13 @@ export function ProductCard({ product, promos = [], reviews = [], reseller, effe
           </div>
           <div className="text-right">
             <div className="text-[9px] mono uppercase tracking-widest mb-0.5" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "評価" : "Rating"}</div>
-            <div className="text-xs font-bold">{reviewSummary.count ? `★ ${reviewSummary.average}` : (isJapanese ? "新着" : "Baru")}</div>
+            <div className="text-xs font-bold">{reviewSummary.count ? `★ ${reviewSummary.average}` : (isJapanese ? "新着" : t("Baru"))}</div>
           </div>
         </div>
       </div>
 
       <div className="px-5 py-4 flex items-center justify-between gap-3" style={{ background: "var(--ink)", color: "var(--bg)" }}>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 self-end">
           <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
             {product.pricingPlans?.length && <span className="text-[10px] opacity-60">{t("Mulai dari")}</span>}
             {reseller && <span className="text-[9px] mono px-1.5 py-0.5 font-bold" style={{ background: "var(--gold)", color: "white" }}>RSL</span>}
@@ -896,7 +902,7 @@ function getProductBadge(product, promos = []) {
 }
 
 function ReviewStars({ rating, onChange, size = "md" }) {
-  const { isJapanese } = useI18n();
+  const { isEnglish, isJapanese } = useI18n();
   const sizeClass = size === "sm" ? "w-4 h-4" : "w-6 h-6";
 
   return (
@@ -915,7 +921,7 @@ function ReviewStars({ rating, onChange, size = "md" }) {
         }
 
         return (
-          <button key={value} type="button" onClick={() => onChange(value)} className="transition hover:scale-110" aria-label={isJapanese ? `5点満点中${value}点` : `Beri rating ${value} dari 5`} aria-pressed={value === rating}>
+          <button key={value} type="button" onClick={() => onChange(value)} className="transition hover:scale-110" aria-label={isJapanese ? `5点満点中${value}点` : isEnglish ? `Rate ${value} out of 5` : `Beri rating ${value} dari 5`} aria-pressed={value === rating}>
             {Icon}
           </button>
         );
@@ -925,7 +931,7 @@ function ReviewStars({ rating, onChange, size = "md" }) {
 }
 
 export function Detail({ product, promos = [], reviews = [], storeStatus = { isOpen: true, closedReason: "" }, reseller, getPrice, onBack, onAdd, onReview, onBuy }) {
-  const { t, isJapanese, locale, money } = useI18n();
+  const { isEnglish, t, isJapanese, locale, money } = useI18n();
   const [qty, setQty] = useState(1);
   const [selection, setSelection] = useState(getDefaultPlanSelection(product));
   const selectedPlan = getPlanSelection(product, selection?.planId, selection?.optionId);
@@ -944,7 +950,7 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
   return (
     <div className="max-w-7xl mx-auto px-6 py-10">
       <button onClick={onBack} className="motion-back-button flex items-center gap-2 text-sm mb-10" style={{ color: "var(--ink-dim)" }}>
-        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "戻る" : "Kembali"}
+        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "戻る" : t("Kembali")}
       </button>
 
       {!isStoreOpen && (
@@ -964,9 +970,9 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
             <ProductIcon icon={product.icon} color={product.color} size={220} />
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            <div className="paper-card p-3"><Shield className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "保証" : "Garansi"}</div></div>
-            <div className="paper-card p-3"><Zap className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "即時" : "Instan"}</div></div>
-            <div className="paper-card p-3"><Award className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "正規品" : "Original"}</div></div>
+            <div className="paper-card p-3"><Shield className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "保証" : t("Garansi")}</div></div>
+            <div className="paper-card p-3"><Zap className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "即時" : t("Instan")}</div></div>
+            <div className="paper-card p-3"><Award className="w-4 h-4 mx-auto mb-1" style={{ color: "var(--accent)" }} /><div className="text-[10px] mono uppercase tracking-wider">{isJapanese ? "正規品" : t("Original")}</div></div>
           </div>
         </div>
 
@@ -1018,7 +1024,7 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
           <div className="flex items-center gap-2 mb-8">
             <ReviewStars rating={Math.round(Number(reviewSummary.average) || 0)} size="sm" />
             <span className="text-sm ml-2" style={{ color: "var(--ink-dim)" }}>
-              {reviewSummary.count ? `${reviewSummary.average} - ${reviewSummary.count} ${isJapanese ? "件のレビュー" : "ulasan"}` : t("Belum ada ulasan.")}
+              {reviewSummary.count ? `${reviewSummary.average} - ${reviewSummary.count} ${isJapanese ? "件のレビュー" : t("ulasan")}` : t("Belum ada ulasan.")}
             </span>
           </div>
           <div className="flex items-baseline gap-4 mb-8 pb-8 border-b" style={{ borderColor: "var(--line)" }}>
@@ -1026,7 +1032,7 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
             {pricing.compareAt > effectivePrice && (
               <div>
                 <div className="text-xl line-through" style={{ color: "var(--ink-dim)" }}>{money(pricing.compareAt)}</div>
-                <div className="text-xs mono mt-1" style={{ color: "var(--accent)" }}>{isJapanese ? `${discount}%オフ` : `HEMAT ${discount}%`}</div>
+                <div className="text-xs mono mt-1" style={{ color: "var(--accent)" }}>{isJapanese ? `${discount}%オフ` : isEnglish ? `SAVE ${discount}%` : `HEMAT ${discount}%`}</div>
               </div>
             )}
             {reseller && (
@@ -1038,7 +1044,7 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
           </div>
           {selectedPlan && (
             <div className="rounded-2xl border px-4 py-3 mb-8 text-sm" style={{ borderColor: "var(--line)", background: "var(--bg-3)" }}>
-              {isJapanese ? "選択中：" : "Pilihan:"} <strong>{selectedPlan.plan.name}</strong> - {selectedPlan.option.duration}
+              {isJapanese ? "選択中：" : t("Pilihan:")} <strong>{selectedPlan.plan.name}</strong> - {selectedPlan.option.duration}
             </div>
           )}
           <p className="leading-relaxed mb-8 text-base" style={{ color: "var(--ink-dim)" }}>{product.description}</p>
@@ -1055,9 +1061,9 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
           </div>
           <div className="flex items-center gap-4 mb-6">
             <div className="flex items-center border rounded-full" style={{ borderColor: "var(--line-2)" }}>
-              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="p-3" aria-label={isJapanese ? `${product.name}の数量を減らす` : `Kurangi jumlah ${product.name}`}><Minus className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="p-3" aria-label={isJapanese ? `${product.name}の数量を減らす` : isEnglish ? `Decrease quantity of ${product.name}` : `Kurangi jumlah ${product.name}`}><Minus className="w-4 h-4" /></button>
               <span className="px-5 mono font-bold">{qty}</span>
-              <button type="button" onClick={() => setQty(qty + 1)} className="p-3" aria-label={isJapanese ? `${product.name}の数量を増やす` : `Tambah jumlah ${product.name}`}><Plus className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setQty(qty + 1)} className="p-3" aria-label={isJapanese ? `${product.name}の数量を増やす` : isEnglish ? `Increase quantity of ${product.name}` : `Tambah jumlah ${product.name}`}><Plus className="w-4 h-4" /></button>
             </div>
             <div className="text-sm mono" style={{ color: "var(--ink-dim)" }}>{t("Stok")} {product.stock}</div>
           </div>
@@ -1074,7 +1080,7 @@ export function Detail({ product, promos = [], reviews = [], storeStatus = { isO
 }
 
 function ReviewsSection({ reviews, onReview }) {
-  const { t, isJapanese, locale } = useI18n();
+  const { isEnglish, t, isJapanese, locale } = useI18n();
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(5);
@@ -1098,7 +1104,7 @@ function ReviewsSection({ reviews, onReview }) {
         <div className="paper-card p-7 sticky top-28">
           <div className="text-xs mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{isJapanese ? "レビュー" : "Reviews"}</div>
           <h2 className="serif text-4xl leading-none mb-4" style={{ fontWeight: 500 }}>
-            {isJapanese ? <>評価と<span className="serif-italic">レビュー。</span></> : <>Bintang & <span className="serif-italic">ulasan.</span></>}
+            {isJapanese ? <>評価と<span className="serif-italic">レビュー。</span></> : isEnglish ? <>Ratings & <span className="serif-italic">reviews.</span></> : <>Bintang & <span className="serif-italic">ulasan.</span></>}
           </h2>
           <div className="flex items-center gap-3 mb-3">
             <ReviewStars rating={Math.round(Number(reviewSummary.average) || 0)} />
@@ -1107,7 +1113,7 @@ function ReviewsSection({ reviews, onReview }) {
             </span>
           </div>
           <p className="text-sm leading-relaxed" style={{ color: "var(--ink-dim)" }}>
-            {reviewSummary.count ? (isJapanese ? `購入者レビュー ${reviewSummary.count}件` : `${reviewSummary.count} ulasan dari pembeli.`) : (isJapanese ? "レビューはまだありません。最初のレビューを投稿してください。" : "Belum ada ulasan. Jadilah yang pertama kasih testimoni.")}
+            {reviewSummary.count ? (isJapanese ? `購入者レビュー ${reviewSummary.count}件` : isEnglish ? `${reviewSummary.count} customer reviews.` : `${reviewSummary.count} ulasan dari pembeli.`) : (isJapanese ? "レビューはまだありません。最初のレビューを投稿してください。" : t("Belum ada ulasan. Jadilah yang pertama kasih testimoni."))}
           </p>
         </div>
       </div>
@@ -1116,7 +1122,7 @@ function ReviewsSection({ reviews, onReview }) {
         <form onSubmit={submit} className="paper-card p-7">
           <div className="text-xs mono uppercase tracking-widest mb-5" style={{ color: "var(--accent)" }}>{t("Tulis Ulasan")}</div>
           <div className="grid sm:grid-cols-2 gap-4 mb-4">
-            <Field label={t("Nama")} value={name} onChange={setName} placeholder={isJapanese ? "お名前" : "Nama kamu"} />
+            <Field label={t("Nama")} value={name} onChange={setName} placeholder={isJapanese ? "お名前" : t("Nama kamu")} />
             <div>
               <label className="block text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "評価" : "Rating"}</label>
               <div className="h-[46px] flex items-center">
@@ -1124,12 +1130,12 @@ function ReviewsSection({ reviews, onReview }) {
               </div>
             </div>
           </div>
-          <label htmlFor="review-message" className="block text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "レビュー" : "Ulasan"}</label>
+          <label htmlFor="review-message" className="block text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "レビュー" : t("Ulasan")}</label>
           <textarea
             id="review-message"
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder={isJapanese ? "購入した商品の感想をお聞かせください…" : "Ceritain pengalaman order kamu..."}
+            placeholder={isJapanese ? "購入した商品の感想をお聞かせください…" : t("Ceritain pengalaman order kamu...")}
             className="w-full min-h-32 px-4 py-3 rounded-2xl border bg-white text-sm focus:outline-none resize-y"
             style={{ borderColor: "var(--line)" }}
           />
@@ -1140,7 +1146,7 @@ function ReviewsSection({ reviews, onReview }) {
 
         {reviews.length === 0 ? (
           <div className="paper-card p-7 text-sm" style={{ color: "var(--ink-dim)" }}>
-            {isJapanese ? "この商品のレビューはまだありません。" : "Belum ada ulasan untuk produk ini."}
+            {isJapanese ? "この商品のレビューはまだありません。" : t("Belum ada ulasan untuk produk ini.")}
           </div>
         ) : (
           reviews.map((rawReview) => {
@@ -1151,7 +1157,7 @@ function ReviewsSection({ reviews, onReview }) {
                 <div>
                   <div className="serif text-2xl leading-none" style={{ fontWeight: 500 }}>{review.name}</div>
                   <div className="text-[10px] mono uppercase tracking-widest mt-1" style={{ color: "var(--ink-dim)" }}>
-                    {new Date(review.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : "id-ID", {
+                    {new Date(review.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : locale === "en" ? "en" : "id-ID", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -1166,11 +1172,11 @@ function ReviewsSection({ reviews, onReview }) {
               {review.adminReply && (
                 <div className="mt-4 rounded-2xl border p-4" style={{ borderColor: "var(--line)", background: "var(--bg-3)" }}>
                   <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--accent)" }}>
-                    {isJapanese ? "ストアからの返信" : "Balasan Admin"}
+                    {isJapanese ? "ストアからの返信" : t("Balasan Admin")}
                   </div>
                   <p className="text-sm leading-relaxed mb-2" style={{ color: "var(--ink-dim)" }}>{review.adminReply.message}</p>
                   <div className="text-[10px] mono uppercase tracking-widest" style={{ color: "var(--ink-dim)" }}>
-                    {new Date(review.adminReply.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : "id-ID", {
+                    {new Date(review.adminReply.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : locale === "en" ? "en" : "id-ID", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -1190,7 +1196,7 @@ function ReviewsSection({ reviews, onReview }) {
 }
 
 export function TrackOrder({ onFindOrder, onBack }) {
-  const { t, isJapanese } = useI18n();
+  const { isEnglish, t, isJapanese } = useI18n();
   const [orderId, setOrderId] = useState("");
   const [wa, setWa] = useState("");
   const [searched, setSearched] = useState(false);
@@ -1208,22 +1214,22 @@ export function TrackOrder({ onFindOrder, onBack }) {
   return (
     <div className="max-w-5xl mx-auto px-6 py-10">
       <button onClick={onBack} className="motion-back-button flex items-center gap-2 text-sm mb-8" style={{ color: "var(--ink-dim)" }}>
-        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "ストアへ戻る" : "Kembali ke toko"}
+        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "ストアへ戻る" : t("Kembali ke toko")}
       </button>
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 paper-card p-7">
           <div className="text-xs mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{t("Lacak Pesanan")}</div>
           <h1 className="serif leading-none mb-4" style={{ fontSize: "clamp(3rem, 6vw, 5rem)", fontWeight: 500 }}>
-            {isJapanese ? <>注文<span className="serif-italic">確認。</span></> : <>Lacak <span className="serif-italic">order.</span></>}
+            {isJapanese ? <>注文<span className="serif-italic">確認。</span></> : isEnglish ? <>Track <span className="serif-italic">your order.</span></> : <>Lacak <span className="serif-italic">order.</span></>}
           </h1>
           <p className="text-sm leading-relaxed mb-6" style={{ color: "var(--ink-dim)" }}>
-            {isJapanese ? "注文IDと購入時に入力したWhatsApp番号を入力してください。" : "Masukkan Order ID dan nomor WhatsApp yang dipakai checkout untuk melihat status pesanan."}
+            {isJapanese ? "注文IDと購入時に入力したWhatsApp番号を入力してください。" : t("Masukkan Order ID dan nomor WhatsApp yang dipakai checkout untuk melihat status pesanan.")}
           </p>
           <form onSubmit={submit} className="space-y-4">
             <Field label={t("Order ID")} value={orderId} onChange={setOrderId} placeholder="ORD-XXXX" />
             <Field label={t("Nomor WhatsApp")} value={wa} onChange={setWa} placeholder="08xxxxxxxxxx" />
             <button type="submit" disabled={loading || !orderId.trim() || !wa.trim()} className="w-full py-4 rounded-full font-semibold text-sm disabled:opacity-40" style={{ background: "var(--accent)", color: "white" }}>
-              {loading ? (isJapanese ? "確認中…" : "Mengecek...") : (isJapanese ? "状況を確認" : "Cek Status")}
+              {loading ? (isJapanese ? "確認中…" : t("Mengecek...")) : (isJapanese ? "状況を確認" : t("Cek Status"))}
             </button>
           </form>
         </div>
@@ -1231,18 +1237,18 @@ export function TrackOrder({ onFindOrder, onBack }) {
         <div className="lg:col-span-7">
           {loading ? (
             <div className="paper-card p-10 text-center serif text-2xl serif-italic" style={{ color: "var(--ink-dim)" }}>
-              {isJapanese ? "注文を検索中…" : "mencari pesanan..."}
+              {isJapanese ? "注文を検索中…" : t("mencari pesanan...")}
             </div>
           ) : !searched ? (
             <div className="paper-card p-10 text-center serif text-2xl serif-italic" style={{ color: "var(--ink-dim)" }}>
-              {isJapanese ? "注文状況がここに表示されます。" : "Status pesanan akan tampil di sini."}
+              {isJapanese ? "注文状況がここに表示されます。" : t("Status pesanan akan tampil di sini.")}
             </div>
           ) : foundOrder ? (
             <OrderTrackingCard order={foundOrder} />
           ) : (
             <div className="paper-card p-10 text-center">
               <div className="serif text-3xl serif-italic mb-3" style={{ color: "var(--ink-dim)" }}>{t("Pesanan tidak ditemukan")}</div>
-              <p className="text-sm" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "注文IDとWhatsApp番号をご確認ください。" : "Cek lagi Order ID dan nomor WhatsApp kamu."}</p>
+              <p className="text-sm" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "注文IDとWhatsApp番号をご確認ください。" : t("Cek lagi Order ID dan nomor WhatsApp kamu.")}</p>
             </div>
           )}
         </div>
@@ -1264,7 +1270,7 @@ function OrderTrackingCard({ order }) {
         <div>
           <div className="mono text-xs mb-2" style={{ color: "var(--accent)" }}>{order.id}</div>
           <h2 className="serif text-4xl leading-none" style={{ fontWeight: 500 }}>{order.buyer.name}</h2>
-          <p className="text-sm mt-2" style={{ color: "var(--ink-dim)" }}>{new Date(order.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : "id-ID")}</p>
+          <p className="text-sm mt-2" style={{ color: "var(--ink-dim)" }}>{new Date(order.createdAt).toLocaleString(locale === "jp" ? "ja-JP" : locale === "en" ? "en" : "id-ID")}</p>
         </div>
         <span className="px-3 py-1 rounded-full text-xs mono uppercase w-fit" style={{ background: "var(--ink)", color: "var(--bg)" }}>{t(order.status)}</span>
       </div>
@@ -1300,19 +1306,19 @@ function OrderTrackingCard({ order }) {
 }
 
 export function CartView({ items, total, originalTotal, updateQty, remove, onBack, onCheckout, storeStatus = { isOpen: true, closedReason: "" } }) {
-  const { t, isJapanese, product: localizeProduct, catalogText, money } = useI18n();
+  const { isEnglish, t, isJapanese, product: localizeProduct, catalogText, money } = useI18n();
   const savings = originalTotal - total;
   const isStoreOpen = storeStatus?.isOpen !== false;
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <button onClick={onBack} className="motion-back-button flex items-center gap-2 text-sm mb-8" style={{ color: "var(--ink-dim)" }}>
-        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "買い物を続ける" : "Lanjut belanja"}
+        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "買い物を続ける" : t("Lanjut belanja")}
       </button>
       <div className="text-xs mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{t("Keranjang")}</div>
       <h1 className="serif leading-none mb-3" style={{ fontSize: "clamp(3rem, 6vw, 5.5rem)", fontWeight: 500 }}>
         {t("Keranjang")}{!isJapanese && <span className="serif-italic">.</span>}
       </h1>
-      <div className="text-sm mb-12" style={{ color: "var(--ink-dim)" }}>{items.length} {isJapanese ? "点の商品" : "produk"}</div>
+      <div className="text-sm mb-12" style={{ color: "var(--ink-dim)" }}>{items.length} {isJapanese ? "点の商品" : isEnglish && items.length === 1 ? "item" : t("produk")}</div>
       {!isStoreOpen && (
         <div className="mb-8">
           <ClosedStoreNotice reason={storeStatus?.closedReason} reasonJa={storeStatus?.closedReasonJa} />
@@ -1322,8 +1328,8 @@ export function CartView({ items, total, originalTotal, updateQty, remove, onBac
       {items.length === 0 ? (
         <div className="paper-card text-center py-24">
           <ShoppingCart className="w-12 h-12 mx-auto mb-4" style={{ color: "var(--ink-dim)" }} />
-          <div className="serif text-3xl serif-italic mb-6" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "カートは空です…" : "masih kosong…"}</div>
-          <button onClick={onBack} className="px-6 py-3 rounded-full font-semibold text-sm" style={{ background: "var(--ink)", color: "var(--bg)" }}>{isJapanese ? "商品を見る" : "Mulai Belanja"}</button>
+          <div className="serif text-3xl serif-italic mb-6" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "カートは空です…" : t("masih kosong…")}</div>
+          <button onClick={onBack} className="px-6 py-3 rounded-full font-semibold text-sm" style={{ background: "var(--ink)", color: "var(--bg)" }}>{isJapanese ? "商品を見る" : t("Mulai Belanja")}</button>
         </div>
       ) : (
         <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
@@ -1347,11 +1353,11 @@ export function CartView({ items, total, originalTotal, updateQty, remove, onBac
                 </div>
                 <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end">
                   <div className="flex shrink-0 items-center border rounded-full" style={{ borderColor: "var(--line-2)" }}>
-                    <button type="button" onClick={() => updateQty(item.cartKey, -1)} className="p-2" aria-label={isJapanese ? `${item.name}の数量を減らす` : `Kurangi jumlah ${item.name}`}><Minus className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => updateQty(item.cartKey, -1)} className="p-2" aria-label={isJapanese ? `${item.name}の数量を減らす` : isEnglish ? `Decrease quantity of ${item.name}` : `Kurangi jumlah ${item.name}`}><Minus className="w-3 h-3" /></button>
                     <span className="px-3 mono text-sm">{item.qty}</span>
-                    <button type="button" onClick={() => updateQty(item.cartKey, 1)} className="p-2" aria-label={isJapanese ? `${item.name}の数量を増やす` : `Tambah jumlah ${item.name}`}><Plus className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => updateQty(item.cartKey, 1)} className="p-2" aria-label={isJapanese ? `${item.name}の数量を増やす` : isEnglish ? `Increase quantity of ${item.name}` : `Tambah jumlah ${item.name}`}><Plus className="w-3 h-3" /></button>
                   </div>
-                  <button type="button" onClick={() => remove(item.cartKey)} className="p-2 hover:text-red-500" style={{ color: "var(--ink-dim)" }} aria-label={isJapanese ? `${item.name}をカートから削除` : `Hapus ${item.name} dari keranjang`}>
+                  <button type="button" onClick={() => remove(item.cartKey)} className="p-2 hover:text-red-500" style={{ color: "var(--ink-dim)" }} aria-label={isJapanese ? `${item.name}をカートから削除` : isEnglish ? `Remove ${item.name} from cart` : `Hapus ${item.name} dari keranjang`}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -1360,18 +1366,18 @@ export function CartView({ items, total, originalTotal, updateQty, remove, onBac
           </div>
 
           <div className="paper-card min-w-0 p-5 sm:p-7 h-fit lg:sticky lg:top-32">
-            <div className="text-xs mono uppercase tracking-widest mb-5" style={{ color: "var(--accent)" }}>{isJapanese ? "ご注文内容" : "Ringkasan"}</div>
+            <div className="text-xs mono uppercase tracking-widest mb-5" style={{ color: "var(--accent)" }}>{isJapanese ? "ご注文内容" : t("Ringkasan")}</div>
             <div className="space-y-3 text-sm mb-5">
               <div className="flex justify-between"><span style={{ color: "var(--ink-dim)" }}>{t("Subtotal")}</span><span>{money(originalTotal)}</span></div>
-              {savings > 0 && <div className="flex justify-between"><span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "リセラー割引" : "Diskon Reseller"}</span><span style={{ color: "var(--accent)" }}>−{money(savings)}</span></div>}
-              <div className="flex justify-between"><span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "手数料" : "Biaya admin"}</span><span>{isJapanese ? "無料" : "Gratis"}</span></div>
+              {savings > 0 && <div className="flex justify-between"><span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "リセラー割引" : t("Diskon Reseller")}</span><span style={{ color: "var(--accent)" }}>−{money(savings)}</span></div>}
+              <div className="flex justify-between"><span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "手数料" : t("Biaya admin")}</span><span>{isJapanese ? "無料" : t("Gratis")}</span></div>
             </div>
             <div className="border-t pt-5 mb-6" style={{ borderColor: "var(--line)" }}>
               <div className="text-xs mono uppercase mb-1" style={{ color: "var(--ink-dim)" }}>{t("Total")}</div>
               <div className="serif" style={{ color: "var(--accent)", fontSize: "clamp(2.25rem, 13vw, 2.5rem)", fontWeight: 600, lineHeight: 1 }}>{money(total)}</div>
             </div>
             <button onClick={onCheckout} disabled={!isStoreOpen} className="w-full py-4 rounded-full font-semibold text-sm transition hover:scale-[1.02] flex items-center justify-center gap-2 disabled:opacity-40" style={{ background: "var(--accent)", color: "white" }}>
-              {isStoreOpen ? (isJapanese ? "購入手続きへ" : "Lanjut ke Checkout") : t("Website Tutup")} <ArrowRight className="w-4 h-4" />
+              {isStoreOpen ? (isJapanese ? "購入手続きへ" : t("Lanjut ke Checkout")) : t("Website Tutup")} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1393,7 +1399,7 @@ export function Checkout({
   onRemoveCoupon,
   onPlace,
 }) {
-  const { t, isJapanese, catalogText, money } = useI18n();
+  const { isEnglish, t, isJapanese, catalogText, money } = useI18n();
   const [name, setName] = useState(reseller?.name || "");
   const [email, setEmail] = useState(reseller?.email || "");
   const [wa, setWa] = useState(reseller?.wa || "");
@@ -1415,8 +1421,8 @@ export function Checkout({
   if (items.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-        <div className="serif text-3xl serif-italic mb-4" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "カートは空です…" : "keranjang kosong…"}</div>
-        <button onClick={onBack} className="px-6 py-3 rounded-full" style={{ background: "var(--ink)", color: "var(--bg)" }}>{isJapanese ? "戻る" : "Kembali"}</button>
+        <div className="serif text-3xl serif-italic mb-4" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "カートは空です…" : t("keranjang kosong…")}</div>
+        <button onClick={onBack} className="px-6 py-3 rounded-full" style={{ background: "var(--ink)", color: "var(--bg)" }}>{isJapanese ? "戻る" : t("Kembali")}</button>
       </div>
     );
   }
@@ -1424,11 +1430,11 @@ export function Checkout({
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
       <button onClick={onBack} className="motion-back-button flex items-center gap-2 text-sm mb-8" style={{ color: "var(--ink-dim)" }}>
-        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "カートへ戻る" : "Kembali ke keranjang"}
+        <ArrowLeft className="w-4 h-4" /> {isJapanese ? "カートへ戻る" : t("Kembali ke keranjang")}
       </button>
-      <div className="text-xs mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{isJapanese ? "注文手続き" : "Selesaikan Pesanan"}</div>
+      <div className="text-xs mono uppercase tracking-widest mb-3" style={{ color: "var(--accent)" }}>{isJapanese ? "注文手続き" : t("Selesaikan Pesanan")}</div>
       <h1 className="serif leading-none mb-12" style={{ fontSize: "clamp(3rem, 6vw, 5.5rem)", fontWeight: 500 }}>
-        {isJapanese ? <>注文を<span className="serif-italic">確定。</span></> : <>Selesaikan<span className="serif-italic"> pesanan.</span></>}
+        {isJapanese ? <>注文を<span className="serif-italic">確定。</span></> : isEnglish ? <>Complete<span className="serif-italic"> your order.</span></> : <>Selesaikan<span className="serif-italic"> pesanan.</span></>}
       </h1>
       {!isStoreOpen && (
         <div className="mb-8">
@@ -1445,7 +1451,7 @@ export function Checkout({
             </div>
             <div className="space-y-4">
               <Field label={t("Nama Lengkap")} value={name} onChange={setName} placeholder="John Doe" />
-              <Field label={isJapanese ? "メールアドレス" : "Email"} value={email} onChange={setEmail} type="email" placeholder={isJapanese ? "name@example.com" : "kamu@email.com"} />
+              <Field label={isJapanese ? "メールアドレス" : "Email"} value={email} onChange={setEmail} type="email" placeholder={isJapanese ? "name@example.com" : t("kamu@email.com")} />
               <Field label={t("Nomor WhatsApp")} value={wa} onChange={setWa} placeholder="08xxxxxxxxxx" />
             </div>
           </div>
@@ -1463,7 +1469,7 @@ export function Checkout({
               ))}
             </div>
             <div className="mt-5 rounded-2xl border p-4 text-sm leading-relaxed" style={{ borderColor: "var(--line)", background: "var(--bg-3)", color: "var(--ink-dim)" }}>
-              {isJapanese ? "注文後、QRISコードでお支払いのうえWhatsAppでご連絡ください。入金確認後、アカウント情報をお送りします。" : "Setelah order dibuat, lakukan pembayaran sesuai metode yang dipilih lalu konfirmasi via WhatsApp. Akun akan dikirim admin setelah pembayaran diverifikasi."}
+              {isJapanese ? "注文後、QRISコードでお支払いのうえWhatsAppでご連絡ください。入金確認後、アカウント情報をお送りします。" : t("Setelah order dibuat, lakukan pembayaran sesuai metode yang dipilih lalu konfirmasi via WhatsApp. Akun akan dikirim admin setelah pembayaran diverifikasi.")}
             </div>
           </div>
         </div>
@@ -1493,7 +1499,7 @@ export function Checkout({
               </div>
               {couponDiscount > 0 && (
                 <div className="flex justify-between gap-4">
-                  <span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "クーポン" : "Kupon"} {appliedCoupon?.code}</span>
+                  <span style={{ color: "var(--ink-dim)" }}>{isJapanese ? "クーポン" : t("Kupon")} {appliedCoupon?.code}</span>
                   <span style={{ color: "var(--accent)" }}>-{money(couponDiscount)}</span>
                 </div>
               )}
@@ -1516,7 +1522,7 @@ export function Checkout({
           <button onClick={submit} disabled={!isStoreOpen || submitting || !name || !email || !wa} className="w-full py-4 rounded-full font-semibold text-sm disabled:opacity-40 transition hover:scale-[1.02]" style={{ background: "var(--accent)", color: "white" }}>
             {t(!isStoreOpen ? "Website Tutup" : submitting ? "Membuat booking..." : "Buat Booking Pesanan")}
           </button>
-          <p className="text-[10px] mono uppercase mt-4 text-center" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "入金確認後、WhatsAppでアカウント情報をお送りします" : "Pengiriman akun via WhatsApp setelah valid"}</p>
+          <p className="text-[10px] mono uppercase mt-4 text-center" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "入金確認後、WhatsAppでアカウント情報をお送りします" : t("Pengiriman akun via WhatsApp setelah valid")}</p>
         </div>
       </div>
     </div>
@@ -1534,7 +1540,7 @@ function CouponBox({ code, setCode, appliedCoupon, onApply, onRemove }) {
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="font-semibold text-sm">{appliedCoupon.code}</div>
-            <div className="text-xs" style={{ color: "var(--ink-dim)" }}>{isJapanese ? appliedCoupon.titleJa || "" : appliedCoupon.title}</div>
+            <div className="text-xs" style={{ color: "var(--ink-dim)" }}>{isJapanese ? appliedCoupon.titleJa || "" : t(appliedCoupon.title)}</div>
           </div>
           <button type="button" onClick={onRemove} className="px-3 py-2 rounded-full border text-xs font-semibold" style={{ borderColor: "var(--line-2)" }}>
             {t("Hapus")}
@@ -1559,11 +1565,11 @@ function CouponBox({ code, setCode, appliedCoupon, onApply, onRemove }) {
 }
 
 export function OrderSuccess({ order, onHome, onAdmin, onConfirmPayment }) {
-  const { t, isJapanese, catalogText } = useI18n();
+  const { isEnglish, t, isJapanese, catalogText } = useI18n();
   if (!order) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-        <div className="serif text-3xl serif-italic mb-4" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "注文が見つかりません…" : "order tidak ditemukan..."}</div>
+        <div className="serif text-3xl serif-italic mb-4" style={{ color: "var(--ink-dim)" }}>{isJapanese ? "注文が見つかりません…" : t("order tidak ditemukan...")}</div>
         <button onClick={onHome} className="px-6 py-3 rounded-full font-semibold text-sm" style={{ background: "var(--ink)", color: "var(--bg)" }}>{t("Kembali ke beranda")}</button>
       </div>
     );
@@ -1585,16 +1591,16 @@ export function OrderSuccess({ order, onHome, onAdmin, onConfirmPayment }) {
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7">
             <h1 className="serif leading-none mb-4" style={{ fontSize: "clamp(3rem, 6vw, 5rem)", fontWeight: 500 }}>
-              {isJapanese ? <>お支払いを<span className="serif-italic">お待ちしています。</span></> : <>Pesanan <span className="serif-italic">menunggu pembayaran.</span></>}
+              {isJapanese ? <>お支払いを<span className="serif-italic">お待ちしています。</span></> : isEnglish ? <>Awaiting <span className="serif-italic">payment.</span></> : <>Pesanan <span className="serif-italic">menunggu pembayaran.</span></>}
             </h1>
             <p className="text-sm leading-relaxed mb-8" style={{ color: "var(--ink-dim)" }}>
-              {isJapanese ? "選択した方法でお支払い後、WhatsAppから振込明細をお送りください。確認後、アカウント情報をお送りします。" : "Silakan lakukan pembayaran sesuai metode yang kamu pilih, lalu klik tombol WhatsApp untuk kirim bukti transfer. Admin akan cek pembayaran dan mengirim akun ke WhatsApp pembeli."}
+              {isJapanese ? "選択した方法でお支払い後、WhatsAppから振込明細をお送りください。確認後、アカウント情報をお送りします。" : t("Silakan lakukan pembayaran sesuai metode yang kamu pilih, lalu klik tombol WhatsApp untuk kirim bukti transfer. Admin akan cek pembayaran dan mengirim akun ke WhatsApp pembeli.")}
             </p>
 
             <div className="grid sm:grid-cols-3 gap-3 mb-8">
               <StepCard number="1" title={t("Bayar")} body={isJapanese ? `${order.buyer.method}でお支払い` : `Transfer via ${order.buyer.method}`} />
-              <StepCard number="2" title={t("Konfirmasi")} body={isJapanese ? "WhatsAppでお支払い明細を送信" : "Kirim bukti ke WhatsApp admin"} />
-              <StepCard number="3" title={t("Dikirim")} body={isJapanese ? "入金確認後にアカウントをお届け" : "Akun dikirim setelah valid"} />
+              <StepCard number="2" title={t("Konfirmasi")} body={isJapanese ? "WhatsAppでお支払い明細を送信" : t("Kirim bukti ke WhatsApp admin")} />
+              <StepCard number="3" title={t("Dikirim")} body={isJapanese ? "入金確認後にアカウントをお届け" : t("Akun dikirim setelah valid")} />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -1616,7 +1622,7 @@ export function OrderSuccess({ order, onHome, onAdmin, onConfirmPayment }) {
             <WhatsAppProofNotice whatsappUrl={whatsappUrl} onConfirmPayment={onConfirmPayment} />
             {onAdmin && (
               <button onClick={onAdmin} className="mt-4 text-xs mono uppercase tracking-widest underline-link" style={{ color: "var(--ink-dim)" }}>
-                {isJapanese ? "管理者ですか？この注文を確認" : "Admin? cek pesanan ini"}
+                {isJapanese ? "管理者ですか？この注文を確認" : t("Admin? cek pesanan ini")}
               </button>
             )}
           </div>
@@ -1640,7 +1646,7 @@ export function OrderSuccess({ order, onHome, onAdmin, onConfirmPayment }) {
                 ))}
                 {order.coupon && Number(order.discount || 0) > 0 && (
                   <div className="flex justify-between gap-4 text-sm mt-4 pt-4 border-t" style={{ borderColor: "rgba(255,255,255,0.15)" }}>
-                    <span>{isJapanese ? "クーポン" : "Kupon"} {order.coupon.code}</span>
+                    <span>{isJapanese ? "クーポン" : t("Kupon")} {order.coupon.code}</span>
                     <span className="mono" style={{ color: "var(--gold)" }}>-{fmtCurrency(order.discount, orderCurrency)}</span>
                   </div>
                 )}
@@ -1666,7 +1672,7 @@ export function OrderSuccess({ order, onHome, onAdmin, onConfirmPayment }) {
                   {payment.image && (
                     <div className="mt-4">
                       <div className="rounded-2xl overflow-hidden bg-white p-2">
-                        <img src={payment.image} alt={isJapanese ? "PaluGada PremiumのQRIS決済用QRコード" : "Kode QR pembayaran QRIS Palugada Premium"} title="QRIS Palugada Premium" width="720" height="1015" loading="lazy" decoding="async" className="w-full rounded-xl" />
+                        <img src={payment.image} alt={isJapanese ? "PaluGada PremiumのQRIS決済用QRコード" : t("Kode QR pembayaran QRIS Palugada Premium")} title="QRIS Palugada Premium" width="720" height="1015" loading="lazy" decoding="async" className="w-full rounded-xl" />
                       </div>
                       <a
                         href={payment.image}
@@ -1698,7 +1704,7 @@ function WhatsAppProofNotice({ whatsappUrl, onConfirmPayment }) {
     <div className="mt-3 rounded-2xl border p-4" style={{ borderColor: "var(--line)", background: "var(--bg-3)" }}>
       <div className="text-[10px] mono uppercase tracking-widest mb-2" style={{ color: "var(--accent)" }}>{t("Bukti Pembayaran")}</div>
       <p className="text-xs leading-relaxed mb-3" style={{ color: "var(--ink-dim)" }}>
-        {isJapanese ? "振込明細のスクリーンショットをWhatsAppでお送りください。送信後、注文状況は確認待ちになります。" : "Kirim screenshot bukti transfer lewat WhatsApp admin. Setelah tombol diklik, status pesanan akan berubah menjadi Menunggu Verifikasi."}
+        {isJapanese ? "振込明細のスクリーンショットをWhatsAppでお送りください。送信後、注文状況は確認待ちになります。" : t("Kirim screenshot bukti transfer lewat WhatsApp admin. Setelah tombol diklik, status pesanan akan berubah menjadi Menunggu Verifikasi.")}
       </p>
       <a
         href={whatsappUrl}
@@ -1729,8 +1735,9 @@ function createTextDownloadHref(text) {
 }
 
 function createInvoiceText(order, payment) {
-  const locale = order.locale === "jp" ? "jp" : "id";
+  const locale = order.locale || "id";
   const japan = locale === "jp";
+  const t = (text) => translate(locale, text);
   const items = order.items
     .map((item) => {
       const variant = item.plan ? ` - ${localizeCatalogText(locale, item.plan)} (${localizeCatalogText(locale, item.duration)})` : "";
@@ -1740,29 +1747,29 @@ function createInvoiceText(order, payment) {
 
   return [
     "PALUGADA STORE",
-    japan ? "請求書 / ご注文内容" : "INVOICE / BOOKING PESANAN",
+    japan ? "請求書 / ご注文内容" : t("INVOICE / BOOKING PESANAN"),
     "",
     `Order ID      : ${order.id}`,
-    `${japan ? "注文日時" : "Tanggal"}       : ${new Date(order.createdAt).toLocaleString(japan ? "ja-JP" : "id-ID")}`,
+    `${japan ? "注文日時" : t("Tanggal")}       : ${new Date(order.createdAt).toLocaleString(japan ? "ja-JP" : locale === "en" ? "en" : "id-ID")}`,
     `${japan ? "注文状況" : "Status"}        : ${translate(locale, order.status)}`,
     "",
-    japan ? "購入者情報" : "DATA PEMBELI",
-    `${japan ? "お名前" : "Nama"}          : ${order.buyer.name}`,
+    japan ? "購入者情報" : t("DATA PEMBELI"),
+    `${japan ? "お名前" : t("Nama")}          : ${order.buyer.name}`,
     `Email         : ${order.buyer.email}`,
     `WhatsApp      : ${order.buyer.wa}`,
     "",
-    japan ? "商品" : "PRODUK",
+    japan ? "商品" : t("PRODUK"),
     items,
     "",
-    japan ? "お支払い情報" : "PEMBAYARAN",
-    `${japan ? "決済方法" : "Metode"}        : ${payment.label}`,
-    `${japan ? "口座名義" : "Atas Nama"}     : ${payment.accountName}`,
-    `${japan ? "送金先" : "Tujuan"}        : ${payment.accountNumber}`,
-    order.coupon ? `${japan ? "クーポン" : "Kupon"}         : ${order.coupon.code} (-${fmtCurrency(order.discount, order.currency || "IDR")})` : null,
-    `${japan ? "お支払い合計" : "Total Bayar"}   : ${fmtCurrency(order.total, order.currency || "IDR")}`,
+    japan ? "お支払い情報" : t("PEMBAYARAN"),
+    `${japan ? "決済方法" : t("Metode")}        : ${payment.label}`,
+    `${japan ? "口座名義" : t("Atas Nama")}     : ${payment.accountName}`,
+    `${japan ? "送金先" : t("Tujuan")}        : ${payment.accountNumber}`,
+    order.coupon ? `${japan ? "クーポン" : t("Kupon")}         : ${order.coupon.code} (-${fmtCurrency(order.discount, order.currency || "IDR")})` : null,
+    `${japan ? "お支払い合計" : t("Total Bayar")}   : ${fmtCurrency(order.total, order.currency || "IDR")}`,
     "",
-    japan ? "ご案内：" : "Catatan:",
-    japan ? "入金確認後、WhatsAppでアカウント情報をお送りします。" : "Akun dikirim admin via WhatsApp setelah pembayaran diverifikasi.",
-    japan ? "この請求書を注文の控えとして保存してください。" : "Simpan invoice ini sebagai bukti booking pesanan.",
+    japan ? "ご案内：" : t("Catatan:"),
+    japan ? "入金確認後、WhatsAppでアカウント情報をお送りします。" : t("Akun dikirim admin via WhatsApp setelah pembayaran diverifikasi."),
+    japan ? "この請求書を注文の控えとして保存してください。" : t("Simpan invoice ini sebagai bukti booking pesanan."),
   ].filter(Boolean).join("\n");
 }

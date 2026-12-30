@@ -96,9 +96,7 @@ function MobileSidebar({ open, tab, onSelect, onLogout, onClose, loggingOut = fa
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center border-2" style={{ background: "var(--bg)", borderColor: "var(--ink)" }}>
-              <span className="serif text-lg leading-none" style={{ color: "var(--ink)", fontWeight: 800 }}>PG</span>
-            </div>
+            <img src="/palugada.svg" width="40" height="40" alt="" />
             <div>
               <div className="serif text-lg uppercase" style={{ fontWeight: 800 }}>Palugada</div>
               <div className="text-[9px] mono uppercase tracking-widest" style={{ color: "var(--ink-dim)" }}>admin</div>
@@ -407,9 +405,7 @@ export function AdminPanel({
     <div className="min-h-screen flex" style={{ background: "var(--bg)" }}>
       <aside className="w-64 border-r p-6 hidden md:flex flex-col" style={{ borderColor: "var(--line)", background: "var(--bg-2)" }}>
         <div className="flex items-center gap-3 mb-12">
-          <div className="w-11 h-11 rounded-full flex items-center justify-center border-2" style={{ background: "var(--bg)", borderColor: "var(--ink)" }}>
-            <span className="serif text-xl leading-none" style={{ color: "var(--ink)", fontWeight: 800 }}>PG</span>
-          </div>
+          <img src="/palugada.svg" width="44" height="44" alt="" />
           <div>
             <div className="serif text-xl uppercase" style={{ fontWeight: 800 }}>Palugada</div>
             <div className="text-[9px] mono uppercase tracking-widest" style={{ color: "var(--ink-dim)" }}>admin console</div>

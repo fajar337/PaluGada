@@ -7,7 +7,7 @@ import { SeoHead } from "./features/palugada/components/seo";
 import { CartView, Checkout, Detail, Home, OrderSuccess, TrackOrder } from "./features/palugada/components/storefront";
 import { CONTACT_EMAIL, RESELLER_TIERS, SEED_PRODUCTS, fmtCurrency, fmtIDR, getCurrency, getDefaultPlanSelection, getPlanSelection, getPricingForSelection, getProductTotalStock } from "./features/palugada/constants";
 import { getRouteState, getViewPath, slugifyProduct } from "./features/palugada/lib/seo";
-import { LocaleProvider, localizeProduct, useI18n } from "./features/palugada/lib/i18n";
+import { translate, LocaleProvider, localizeProduct, useI18n } from "./features/palugada/lib/i18n";
 
 const AdminPanel = lazy(() =>
   import("./features/palugada/components/admin").then((module) => ({ default: module.AdminPanel }))
@@ -613,7 +613,7 @@ export default function App() {
   const closedReason = storeStatus?.closedReason?.trim() || "Toko sedang tutup sementara. Silakan cek lagi nanti.";
   const visibleClosedReason = locale === "jp"
     ? storeStatus?.closedReasonJa?.trim() || "現在休業中です。しばらくしてからもう一度お試しください。"
-    : closedReason;
+    : translate(locale, closedReason);
 
   useEffect(() => {
     if (appliedCoupon && (!appliedCoupon.active || getCouponAmount(appliedCoupon, "minTotal", locale) > cartTotal || cartTotal <= 0)) {
@@ -623,7 +623,7 @@ export default function App() {
 
   const addToCart = (id, qty = 1, selection = null) => {
     if (!isStoreOpen) {
-      showToast(locale === "jp" ? "現在休業中です" : "Toko sedang tutup: " + closedReason);
+      showToast(locale === "jp" ? "現在休業中です" : locale === "en" ? "Store closed: " + visibleClosedReason : "Toko sedang tutup: " + closedReason);
       return false;
     }
 
@@ -631,7 +631,7 @@ export default function App() {
     const selectedPlan = getPlanSelection(product, selection?.planId, selection?.optionId);
     const optionStock = selectedPlan?.option?.stock;
     if (optionStock !== undefined && optionStock !== null && Number(optionStock) < qty) {
-      showToast(locale === "jp" ? "選択したプランは売り切れです" : "Stok pilihan ini habis");
+      showToast(locale === "jp" ? "選択したプランは売り切れです" : translate(locale, "Stok pilihan ini habis"));
       return false;
     }
 
@@ -645,7 +645,7 @@ export default function App() {
     });
     setCartPulse(true);
     setTimeout(() => setCartPulse(false), 520);
-    showToast(locale === "jp" ? "カートに追加しました" : "Ditambahkan ke keranjang");
+    showToast(locale === "jp" ? "カートに追加しました" : translate(locale, "Ditambahkan ke keranjang"));
     return true;
   };
 
@@ -665,32 +665,32 @@ export default function App() {
 
     if (!normalizedCode || !coupon) {
       setAppliedCoupon(null);
-      showToast(locale === "jp" ? "クーポンコードが見つからないか、現在利用できません" : "Kode kupon tidak ditemukan atau nonaktif");
+      showToast(locale === "jp" ? "クーポンコードが見つからないか、現在利用できません" : translate(locale, "Kode kupon tidak ditemukan atau nonaktif"));
       return { ok: false };
     }
 
     if (getCouponAmount(coupon, "minTotal", locale) > cartTotal) {
       setAppliedCoupon(null);
       const minimum = getCouponAmount(coupon, "minTotal", locale);
-      showToast(locale === "jp" ? `このクーポンの最低購入額は${fmtCurrency(minimum, "JPY")}です` : `Minimal belanja ${fmtIDR(minimum)} untuk kupon ini`);
+      showToast(locale === "jp" ? `このクーポンの最低購入額は${fmtCurrency(minimum, "JPY")}です` : locale === "en" ? `Spend at least ${fmtIDR(minimum)} to use this coupon` : `Minimal belanja ${fmtIDR(minimum)} untuk kupon ini`);
       return { ok: false };
     }
 
     const discount = getCouponDiscount(coupon, cartTotal, locale);
     if (discount <= 0) {
       setAppliedCoupon(null);
-      showToast(locale === "jp" ? "このクーポンには割引が設定されていません" : "Kupon belum punya nilai diskon");
+      showToast(locale === "jp" ? "このクーポンには割引が設定されていません" : translate(locale, "Kupon belum punya nilai diskon"));
       return { ok: false };
     }
 
     setAppliedCoupon(coupon);
-    showToast(locale === "jp" ? `クーポン ${coupon.code} を適用しました` : `Kupon ${coupon.code} berhasil dipakai`);
+    showToast(locale === "jp" ? `クーポン ${coupon.code} を適用しました` : locale === "en" ? `Coupon ${coupon.code} applied` : `Kupon ${coupon.code} berhasil dipakai`);
     return { ok: true, coupon, discount };
   };
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
-    showToast(locale === "jp" ? "クーポンを削除しました" : "Kupon dihapus");
+    showToast(locale === "jp" ? "クーポンを削除しました" : translate(locale, "Kupon dihapus"));
   };
 
   const addReview = async (productId, data) => {
@@ -706,7 +706,7 @@ export default function App() {
     const nextReviews = [review, ...reviews];
     setReviews(nextReviews);
     await addItem("pa_reviews", review);
-    showToast(locale === "jp" ? "レビューを投稿しました" : "Ulasan berhasil ditambahkan");
+    showToast(locale === "jp" ? "レビューを投稿しました" : translate(locale, "Ulasan berhasil ditambahkan"));
   };
 
   const addProductRequest = async (data) => {
@@ -728,12 +728,12 @@ export default function App() {
       body: `${request.name} mencari ${request.appName}.`,
       target: "requests",
     });
-    showToast(locale === "jp" ? "商品リクエストを送信しました" : "Request produk berhasil dikirim");
+    showToast(locale === "jp" ? "商品リクエストを送信しました" : translate(locale, "Request produk berhasil dikirim"));
   };
 
   const placeOrder = async (buyer) => {
     if (!isStoreOpen) {
-      showToast(locale === "jp" ? "現在ご注文いただけません。" : "Toko sedang tutup: " + closedReason);
+      showToast(locale === "jp" ? "現在ご注文いただけません。" : locale === "en" ? "Store closed: " + visibleClosedReason : "Toko sedang tutup: " + closedReason);
       return null;
     }
 
@@ -786,7 +786,7 @@ export default function App() {
 
     if (reseller) {
       const nextTotalOrders = (reseller.totalOrders || 0) + 1;
-      const nextTotalSpent = (reseller.totalSpent || 0) + (locale === "id" ? cartPayableTotal : 0);
+      const nextTotalSpent = (reseller.totalSpent || 0) + (locale !== "jp" ? cartPayableTotal : 0);
       let nextTier = "Bronze";
       if (nextTotalSpent >= (resellerTiers.Gold?.min ?? RESELLER_TIERS.Gold.min)) nextTier = "Gold";
       else if (nextTotalSpent >= (resellerTiers.Silver?.min ?? RESELLER_TIERS.Silver.min)) nextTier = "Silver";
@@ -967,9 +967,7 @@ export default function App() {
         <StyleBlock />
         <div className="min-h-screen flex items-center justify-center overflow-hidden grain" style={{ background: "var(--bg)" }}>
           <div className="loading-fade flex flex-col items-center gap-5">
-            <div className="loading-mark">
-              <span className="serif">PG</span>
-            </div>
+            <img className="loading-mark" src="/palugada.svg" width="76" height="76" alt="PaluGada" />
             <div className="mono text-sm tracking-widest loading-text" style={{ color: "var(--ink-dim)" }}>
             {letters.map((ch, i) => (
               <span key={`${ch}-${i}`} className="loading-letter" style={{ animationDelay: `${i * 0.09}s` }}>{ch}</span>
@@ -991,7 +989,7 @@ export default function App() {
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:px-5 focus:py-3 focus:text-sm focus:font-semibold"
         style={{ background: "var(--ink)", color: "var(--bg)" }}
       >
-        {locale === "jp" ? "本文へスキップ" : "Langsung ke konten utama"}
+        {locale === "jp" ? "本文へスキップ" : translate(locale, "Langsung ke konten utama")}
       </a>
       {!view.startsWith("admin") && (
         <Header
@@ -1063,7 +1061,7 @@ export default function App() {
             storeStatus={storeStatus}
             onCheckout={() => {
               if (!isStoreOpen) {
-                showToast(locale === "jp" ? "現在休業中です" : "Toko sedang tutup: " + closedReason);
+                showToast(locale === "jp" ? "現在休業中です" : locale === "en" ? "Store closed: " + visibleClosedReason : "Toko sedang tutup: " + closedReason);
                 return;
               }
               setView("checkout");
@@ -1092,7 +1090,7 @@ export default function App() {
               }
               setActiveOrder(order);
               setView("order-success");
-              showToast(locale === "jp" ? `注文 ${order.id} を受け付けました！` : "Booking " + order.id + " berhasil dibuat!");
+              showToast(locale === "jp" ? `注文 ${order.id} を受け付けました！` : locale === "en" ? "Order " + order.id + " placed!" : "Booking " + order.id + " berhasil dibuat!");
             }}
           />
         )}
@@ -1111,7 +1109,7 @@ export default function App() {
               const result = await loginReseller(email, password);
               if (result.ok) {
                 setView("reseller-dashboard");
-                showToast(locale === "jp" ? "おかえりなさい！" : "Selamat datang kembali!");
+                showToast(locale === "jp" ? "おかえりなさい！" : translate(locale, "Selamat datang kembali!"));
               }
               return result;
             }}
@@ -1239,7 +1237,7 @@ export default function App() {
           locale={locale}
           onClose={() => setRegionPickerOpen(false)}
           onSelect={(nextLocale) => {
-            document.cookie = `nf_country=${nextLocale.toUpperCase()}; path=/; max-age=31536000; SameSite=Lax`;
+            document.cookie = `nf_country=${nextLocale === "en" ? "ID" : nextLocale.toUpperCase()}; path=/; max-age=31536000; SameSite=Lax`;
             setLocale(nextLocale);
             setRegionPickerOpen(false);
           }}

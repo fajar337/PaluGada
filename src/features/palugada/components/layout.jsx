@@ -69,10 +69,9 @@ export function StyleBlock() {
       .loading-fade { animation: loading-fade 0.5s ease-out both; }
       @keyframes loading-mark-pulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(122,75,42,0.22); } 50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(122,75,42,0); } }
       .loading-mark {
-        width: 4.75rem; height: 4.75rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
-        border: 2px solid var(--ink); background: var(--bg-2); color: var(--ink); animation: loading-mark-pulse 1.6s ease-in-out infinite;
+        border-radius: 50%;
+        animation: loading-mark-pulse 1.6s ease-in-out infinite;
       }
-      .loading-mark span { font-size: 2rem; line-height: 1; font-weight: 800; }
 
       @keyframes adminSidebarIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
       .admin-sidebar-in { animation: adminSidebarIn 0.28s cubic-bezier(.2,.8,.2,1) both; }
@@ -323,7 +322,7 @@ export function Header({ promos = [], cartCount, cartPulse, reseller, onCart, on
   const { t, isJapanese } = useI18n();
   const brandTapTimeoutRef = useRef(null);
   const lastBrandTapRef = useRef(0);
-  const activePromos = promos.filter((promo) => promo.active).map((promo) => (isJapanese ? promo.titleJa : promo.title)?.trim()).filter(Boolean);
+  const activePromos = promos.filter((promo) => promo.active).map((promo) => (isJapanese ? promo.titleJa : t(promo.title))?.trim()).filter(Boolean);
   const tickerItems = [
     ...activePromos,
     t("Apa lu mau, gua ada"),
@@ -363,7 +362,7 @@ export function Header({ promos = [], cartCount, cartPulse, reseller, onCart, on
   return (
     <>
       <aside
-        aria-label={isJapanese ? "ストアのお知らせ" : "Promo dan informasi toko"}
+        aria-label={isJapanese ? "ストアのお知らせ" : t("Promo dan informasi toko")}
         className="border-b overflow-hidden mono text-[11px] uppercase tracking-widest py-2"
         style={{ borderColor: "var(--line-2)", background: "var(--ink)", color: "var(--bg)" }}
       >
@@ -387,17 +386,14 @@ export function Header({ promos = [], cartCount, cartPulse, reseller, onCart, on
             <div className="relative">
               <button
                 onClick={onHome}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center border-2"
-                style={{ background: "var(--bg)", borderColor: "var(--ink)" }}
-                aria-label={isJapanese ? "PaluGadaのホームへ戻る" : "PG, kembali ke beranda Palugada Premium"}
-                title={isJapanese ? "PaluGadaのホーム" : "Beranda Palugada Premium"}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full"
+                aria-label={isJapanese ? "PaluGadaのホームへ戻る" : t("Kembali ke beranda Palugada Premium")}
+                title={isJapanese ? "PaluGadaのホーム" : t("Beranda Palugada Premium")}
               >
-                <span className="serif text-xl leading-none" style={{ color: "var(--ink)", fontWeight: 800 }}>
-                  PG
-                </span>
+                <img src="/palugada.svg" className="w-full h-full" alt="" />
               </button>
             </div>
-            <button onClick={handleBrandTextTap} className="leading-none text-left min-w-0" aria-label={isJapanese ? "PaluGada Premiumのホーム" : "Palugada Premium - beranda"}>
+            <button onClick={handleBrandTextTap} className="leading-none text-left min-w-0" aria-label={isJapanese ? "PaluGada Premiumのホーム" : t("Palugada Premium - beranda")}>
               <div className="serif text-xl sm:text-2xl tracking-tight uppercase" style={{ fontWeight: 800 }}>
                 Palu<span style={{ color: "var(--accent)" }}>gada</span>
               </div>
@@ -413,8 +409,8 @@ export function Header({ promos = [], cartCount, cartPulse, reseller, onCart, on
                 onClick={onResellerDash}
                 className="sm:hidden flex items-center justify-center w-11 h-11 rounded-full border hover:bg-white transition"
                 style={{ borderColor: "var(--line-2)" }}
-                aria-label={isJapanese ? "リセラー管理画面" : "Dashboard reseller"}
-                title={isJapanese ? "リセラー管理画面" : "Dashboard reseller"}
+                aria-label={isJapanese ? "リセラー管理画面" : t("Dashboard reseller")}
+                title={isJapanese ? "リセラー管理画面" : t("Dashboard reseller")}
               >
                 <Crown className="w-4 h-4" style={{ color: RESELLER_TIERS[reseller.tier]?.color }} />
               </button>
@@ -423,8 +419,8 @@ export function Header({ promos = [], cartCount, cartPulse, reseller, onCart, on
                 onClick={onResellerLogin}
                 className="sm:hidden flex items-center justify-center w-11 h-11 rounded-full border hover:bg-white transition"
                 style={{ borderColor: "var(--line)" }}
-                aria-label={isJapanese ? "リセラーログイン" : "Login reseller"}
-                title={isJapanese ? "リセラーログイン" : "Login reseller"}
+                aria-label={isJapanese ? "リセラーログイン" : t("Login reseller")}
+                title={isJapanese ? "リセラーログイン" : t("Login reseller")}
               >
                 <Users className="w-4 h-4" />
               </button>
@@ -510,7 +506,7 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
             <p className="text-sm max-w-sm leading-relaxed mb-3" style={{ color: "#a3a4b3" }}>
               {isJapanese
                 ? "NetflixからChatGPTまで揃うプレミアムサービスストア。お手頃価格で提供しています。"
-                : "Toko serba ada untuk aplikasi premium. Apa lu mau, gua ada — dari Netflix sampai ChatGPT, semuanya dengan harga ramah kantong."}
+                : t("Toko serba ada untuk aplikasi premium. Apa lu mau, gua ada — dari Netflix sampai ChatGPT, semuanya dengan harga ramah kantong.")}
             </p>
             <div className="text-[10px] mono uppercase tracking-widest" style={{ color: "var(--gold)" }}>
               "{t("Apa lu mau, gua ada")}"
@@ -518,7 +514,7 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
           </div>
           <nav className="lg:col-span-2" aria-labelledby="footer-toko-heading">
             <h2 id="footer-toko-heading" className="text-[10px] mono uppercase tracking-widest mb-4" style={{ color: "var(--gold)" }}>
-              {isJapanese ? "ストア" : "Toko"}
+              {isJapanese ? "ストア" : t("Toko")}
             </h2>
             <ul className="space-y-2 text-sm">
               <li><a href={`/${locale}/#katalog`} className="hover:opacity-70 transition">{t("Streaming")}</a></li>
@@ -529,19 +525,19 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
           </nav>
           <nav className="lg:col-span-2" aria-labelledby="footer-bantuan-heading">
             <h2 id="footer-bantuan-heading" className="text-[10px] mono uppercase tracking-widest mb-4" style={{ color: "var(--gold)" }}>
-              {isJapanese ? "サポート" : "Bantuan"}
+              {isJapanese ? "サポート" : t("Bantuan")}
             </h2>
             <ul className="space-y-2 text-sm">
               <li><a href={`/${locale}/#faq`} className="hover:opacity-70 transition">FAQ</a></li>
-              <li><a href={`/${locale}/#garansi`} className="hover:opacity-70 transition">{isJapanese ? "保証について" : "Cara Garansi"}</a></li>
-              <li><a href={`/${locale}/#cara-order`} className="hover:opacity-70 transition">{isJapanese ? "注文方法" : "Cara Order"}</a></li>
-              <li><a href={`/${locale}/#aturan-pakai`} className="hover:opacity-70 transition">{isJapanese ? "利用規約" : "Aturan Pakai"}</a></li>
-              <li><a href={`/${locale}/#privasi`} className="hover:opacity-70 transition">{isJapanese ? "プライバシー" : "Privasi"}</a></li>
+              <li><a href={`/${locale}/#garansi`} className="hover:opacity-70 transition">{isJapanese ? "保証について" : t("Cara Garansi")}</a></li>
+              <li><a href={`/${locale}/#cara-order`} className="hover:opacity-70 transition">{isJapanese ? "注文方法" : t("Cara Order")}</a></li>
+              <li><a href={`/${locale}/#aturan-pakai`} className="hover:opacity-70 transition">{isJapanese ? "利用規約" : t("Aturan Pakai")}</a></li>
+              <li><a href={`/${locale}/#privasi`} className="hover:opacity-70 transition">{isJapanese ? "プライバシー" : t("Privasi")}</a></li>
             </ul>
           </nav>
           <div className="lg:col-span-3">
             <div className="text-[10px] mono uppercase tracking-widest mb-4" style={{ color: "var(--gold)" }}>
-              {isJapanese ? "お問い合わせ" : "Kontak"}
+              {isJapanese ? "お問い合わせ" : t("Kontak")}
             </div>
             <div className="flex items-center gap-3">
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Palugada" className="w-11 h-11 rounded-full border flex items-center justify-center hover:scale-105 transition" style={{ borderColor: "#2a2c3a", background: "rgba(255,255,255,0.04)" }}>
@@ -560,7 +556,7 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
               className="region-trigger mt-6 inline-flex items-center gap-2 text-[10px] mono uppercase tracking-widest"
               style={{ color: "var(--gold)" }}
             >
-              {isJapanese ? "地域：" : "Wilayah: "}{locale === "jp" ? "日本" : "Indonesia"} <span aria-hidden="true">↗</span>
+              {isJapanese ? "地域：" : t("Wilayah: ")}{locale === "jp" ? "日本" : locale === "en" ? "Global" : "Indonesia"} <span aria-hidden="true">↗</span>
             </button>
           </div>
         </div>
@@ -568,7 +564,7 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
           className="border-t pt-6 flex flex-col sm:flex-row justify-between gap-3 text-[10px] mono uppercase tracking-widest"
           style={{ borderColor: "#2a2c3a", color: "#a3a4b3" }}
         >
-          <div>© 2026 Palugada — {isJapanese ? "プレミアムサービスストア" : "Toko Serba Ada"}</div>
+          <div>© 2026 Palugada — {isJapanese ? "プレミアムサービスストア" : t("Toko Serba Ada")}</div>
           <div>{isJapanese ? "PaluGada制作" : "Crafted By PaluGada"}</div>
         </div>
       </div>
@@ -578,11 +574,12 @@ export function Footer({ locale = "id", onOpenRegionPicker }) {
 
 const REGIONS = [
   { locale: "id", name: "Indonesia", nameJa: "インドネシア", meta: "Bahasa Indonesia · IDR", metaJa: "インドネシア語 · IDR" },
+  { locale: "en", name: "Global", nameJa: "グローバル", meta: "English · IDR" },
   { locale: "jp", name: "日本", meta: "日本語 · JPY" },
 ];
 
 export function RegionPicker({ locale, onClose, onSelect }) {
-  const { isJapanese } = useI18n();
+  const { t, isJapanese } = useI18n();
   const selectedRegionRef = useRef(null);
 
   useEffect(() => {
@@ -619,10 +616,10 @@ export function RegionPicker({ locale, onClose, onSelect }) {
       >
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <div className="text-[10px] mono uppercase tracking-[0.2em] mb-2" style={{ color: "var(--accent)" }}>{isJapanese ? "地域・通貨" : "Wilayah & mata uang"}</div>
-            <h2 id="region-picker-title" className="serif text-3xl leading-none" style={{ fontWeight: 700 }}>{isJapanese ? "地域を選択" : "Pilih wilayah"}</h2>
+            <div className="text-[10px] mono uppercase tracking-[0.2em] mb-2" style={{ color: "var(--accent)" }}>{isJapanese ? "地域・通貨" : t("Wilayah & mata uang")}</div>
+            <h2 id="region-picker-title" className="serif text-3xl leading-none" style={{ fontWeight: 700 }}>{isJapanese ? "地域を選択" : t("Pilih wilayah")}</h2>
           </div>
-          <button type="button" onClick={onClose} className="region-trigger w-10 h-10 rounded-full border flex items-center justify-center" style={{ borderColor: "var(--line)" }} aria-label={isJapanese ? "地域選択を閉じる" : "Tutup pilihan wilayah"}>
+          <button type="button" onClick={onClose} className="region-trigger w-10 h-10 rounded-full border flex items-center justify-center" style={{ borderColor: "var(--line)" }} aria-label={isJapanese ? "地域選択を閉じる" : t("Tutup pilihan wilayah")}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -660,8 +657,8 @@ export function RegionPicker({ locale, onClose, onSelect }) {
 }
 
 export function FloatingWhatsApp() {
-  const { isJapanese } = useI18n();
-  const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(isJapanese ? "PaluGadaのプレミアムサービスについて質問があります。" : "Halo admin Palugada, saya mau tanya produk/apps premium.")}`;
+  const { t, isJapanese } = useI18n();
+  const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(isJapanese ? "PaluGadaのプレミアムサービスについて質問があります。" : t("Halo admin Palugada, saya mau tanya produk/apps premium."))}`;
 
   return (
     <a
@@ -670,10 +667,10 @@ export function FloatingWhatsApp() {
       rel="noopener noreferrer"
       className="fixed right-4 bottom-5 z-40 rounded-full shadow-2xl float flex items-center gap-2 px-4 py-3 text-sm font-semibold"
       style={{ background: "#1f7a4d", color: "white", paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-      aria-label={isJapanese ? "PaluGadaにWhatsAppで問い合わせる" : "Chat WhatsApp Palugada"}
+      aria-label={isJapanese ? "PaluGadaにWhatsAppで問い合わせる" : t("Chat WhatsApp Palugada")}
     >
       <MessageCircle className="w-5 h-5" />
-      <span className="hidden sm:inline">{isJapanese ? "お困りですか？" : "Butuh bantuan?"}</span>
+      <span className="hidden sm:inline">{isJapanese ? "お困りですか？" : t("Butuh bantuan?")}</span>
     </a>
   );
 }

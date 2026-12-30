@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { english, englishCatalog, englishProduct } from "./english";
 import { createContext, useContext } from "react";
 import { fmtCurrency } from "../constants";
 
@@ -99,14 +100,16 @@ const PRODUCTS = {
 };
 
 export function LocaleProvider({ locale, children }) {
-  return <LocaleContext.Provider value={locale === "jp" ? "jp" : "id"}>{children}</LocaleContext.Provider>;
+  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
 export function translate(locale, text) {
+  if (locale === "en") return english(text);
   return locale === "jp" ? JA[text] || text : text;
 }
 
 export function localizeCatalogText(locale, text = "") {
+  if (locale === "en") return englishCatalog(text);
   if (locale !== "jp") return text;
   const planNames = {
     "INDPLAN PRIVATE": "個人プラン・専用アカウント",
@@ -137,6 +140,7 @@ export function localizeCatalogText(locale, text = "") {
 }
 
 export function localizeProduct(value, locale) {
+  if (value && locale === "en") return englishProduct(value);
   if (!value || locale !== "jp") return value;
   const copy = PRODUCTS[value.id];
   return {
@@ -152,7 +156,7 @@ export function localizeProduct(value, locale) {
 
 export function useI18n() {
   const locale = useContext(LocaleContext);
-  return { locale, isJapanese: locale === "jp", t: (text) => translate(locale, text), product: (value) => localizeProduct(value, locale), catalogText: (value) => localizeCatalogText(locale, value), money: (value) => fmtCurrency(value, locale) };
+  return { locale, isEnglish: locale === "en", isJapanese: locale === "jp", t: (text) => translate(locale, text), product: (value) => localizeProduct(value, locale), catalogText: (value) => localizeCatalogText(locale, value), money: (value) => fmtCurrency(value, locale) };
 }
 
 export function fillJapaneseProductFields(product) {
@@ -190,6 +194,13 @@ export function getReviewJapaneseCopy(review) {
 }
 
 export function localizeReview(review, locale) {
+  if (locale === "en") {
+    return {
+      ...review,
+      message: english(review.message),
+      adminReply: review.adminReply ? { ...review.adminReply, message: english(review.adminReply.message) } : null,
+    };
+  }
   if (locale !== "jp") return review;
   const { messageJa, replyJa } = getReviewJapaneseCopy(review);
   return {

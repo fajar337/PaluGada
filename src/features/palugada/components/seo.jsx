@@ -12,6 +12,8 @@ import {
   SITE_ORIGIN,
   STORE_FAQS,
   STORE_FAQS_JA,
+  STORE_FAQS_EN,
+  VIEW_METADATA_EN,
   absoluteUrl,
   getViewPath,
   slugifyProduct,
@@ -168,7 +170,7 @@ function createBaseGraph(locale = "id") {
       telephone,
       email: CONTACT_EMAIL,
       areaServed: japan ? "JP" : "ID",
-      availableLanguage: [japan ? "ja" : "id"],
+      availableLanguage: [japan ? "ja" : locale],
     },
     sameAs: [INSTAGRAM_URL],
   };
@@ -178,13 +180,13 @@ function createBaseGraph(locale = "id") {
     "@id": `${SITE_ORIGIN}/#website`,
     url: `${SITE_ORIGIN}/`,
     name: SITE_NAME,
-    inLanguage: japan ? "ja-JP" : "id-ID",
+    inLanguage: japan ? "ja-JP" : locale === "en" ? "en" : "id-ID",
     publisher: { "@id": `${SITE_ORIGIN}/#organization` },
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE_ORIGIN}/?q={search_term_string}`,
+        urlTemplate: `${SITE_ORIGIN}${locale === "en" ? "/en/" : "/"}?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -213,11 +215,11 @@ function createBaseGraph(locale = "id") {
 function createStructuredData(view, activeProduct, products, promos, reviews, canonicalUrl, locale) {
   const graph = createBaseGraph(locale);
   const localizedHome = absoluteUrl(`/${locale}/`);
-  const breadcrumbItems = [{ "@type": "ListItem", position: 1, name: locale === "jp" ? "ホーム" : "Beranda", item: localizedHome }];
+  const breadcrumbItems = [{ "@type": "ListItem", position: 1, name: locale === "jp" ? "ホーム" : locale === "en" ? "Home" : "Beranda", item: localizedHome }];
 
   if (view === "detail" && activeProduct) {
     breadcrumbItems.push(
-      { "@type": "ListItem", position: 2, name: locale === "jp" ? "商品一覧" : "Katalog", item: `${localizedHome}#katalog` },
+      { "@type": "ListItem", position: 2, name: locale === "jp" ? "商品一覧" : locale === "en" ? "Catalog" : "Katalog", item: `${localizedHome}#katalog` },
       { "@type": "ListItem", position: 3, name: activeProduct.name, item: canonicalUrl }
     );
     graph.push(createProductSchema(activeProduct, promos, reviews.filter((review) => review.productId === activeProduct.id), locale));
@@ -225,7 +227,7 @@ function createStructuredData(view, activeProduct, products, promos, reviews, ca
     graph.push({
       "@type": "FAQPage",
       "@id": `${SITE_ORIGIN}/#faq-schema`,
-      mainEntity: (locale === "jp" ? STORE_FAQS_JA : STORE_FAQS).map((item) => ({
+      mainEntity: (locale === "jp" ? STORE_FAQS_JA : locale === "en" ? STORE_FAQS_EN : STORE_FAQS).map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -236,7 +238,7 @@ function createStructuredData(view, activeProduct, products, promos, reviews, ca
       graph.push({
         "@type": "ItemList",
         "@id": `${SITE_ORIGIN}/#product-list`,
-        name: locale === "jp" ? "PaluGada Premiumの商品一覧" : "Katalog akun premium Palugada Premium",
+        name: locale === "jp" ? "PaluGada Premiumの商品一覧" : locale === "en" ? "Palugada Premium account catalog" : "Katalog akun premium Palugada Premium",
         numberOfItems: products.length,
         itemListElement: products.map((product, index) => ({
           "@type": "ListItem",
@@ -252,7 +254,7 @@ function createStructuredData(view, activeProduct, products, promos, reviews, ca
       );
     }
   } else if (view === "reseller-register") {
-    breadcrumbItems.push({ "@type": "ListItem", position: 2, name: locale === "jp" ? "リセラープログラム" : "Program Reseller", item: canonicalUrl });
+    breadcrumbItems.push({ "@type": "ListItem", position: 2, name: locale === "jp" ? "リセラープログラム" : locale === "en" ? "Reseller program" : "Program Reseller", item: canonicalUrl });
   }
 
   graph.push({
@@ -266,18 +268,22 @@ function createStructuredData(view, activeProduct, products, promos, reviews, ca
 
 export function SeoHead({ locale = "id", view, activeProduct, products = [], promos = [], reviews = [] }) {
   useEffect(() => {
-    const metadata = locale === "jp" ? VIEW_METADATA_JA : VIEW_METADATA;
+    const en = locale === "en";
+    const metadata = en ? VIEW_METADATA_EN : locale === "jp" ? VIEW_METADATA_JA : VIEW_METADATA;
     const base = metadata[view] || metadata.home || VIEW_METADATA[view] || VIEW_METADATA.home;
     const isProduct = view === "detail" && activeProduct;
     const title = isProduct
       ? locale === "jp"
         ? `${activeProduct.name} 保証付き | ${SITE_NAME}`
+        : en ? `${activeProduct.name} plans and pricing | ${SITE_NAME}`
         : `${activeProduct.name} Murah & Bergaransi | ${SITE_NAME}`
       : base.title;
-    const productDescription = activeProduct?.description || activeProduct?.tagline || "";
+    const displayProduct = localizeProduct(activeProduct, locale);
+    const productDescription = displayProduct?.description || displayProduct?.tagline || "";
     const description = isProduct
       ? truncateMetadataDescription(locale === "jp"
         ? `${activeProduct.name}をPaluGada Premiumで購入できます。保証付きで安心してご利用いただけます。`
+        : en ? `Buy ${activeProduct.name} at Palugada Premium. ${productDescription}`
         : `Beli ${activeProduct.name} murah dan terpercaya di Palugada Premium. ${productDescription}`)
       : base.description;
     const currentSearch = view === "home" ? new URLSearchParams(window.location.search).get("q") || "" : "";
@@ -291,10 +297,12 @@ export function SeoHead({ locale = "id", view, activeProduct, products = [], pro
       : "noindex, nofollow, noarchive";
     const keywords = locale === "jp"
       ? [activeProduct?.name, localizeProduct(activeProduct, locale)?.category, "プレミアムサービス", "デジタルサービス", "PaluGada Premium"].filter(Boolean).join(", ")
+      : en ? [activeProduct?.name, displayProduct?.category, "premium accounts", "digital subscriptions", SITE_NAME].filter(Boolean).join(", ")
       : [activeProduct?.name, activeProduct?.category, ...DEFAULT_KEYWORDS].filter(Boolean).join(", ");
 
+    upsertMeta('meta[property="og:locale"]', { property: "og:locale", content: en ? "en_US" : locale === "jp" ? "ja_JP" : "id_ID" });
     document.title = title;
-    document.documentElement.lang = locale === "jp" ? "ja" : "id";
+    document.documentElement.lang = locale === "jp" ? "ja" : locale;
 
     upsertMeta('meta[name="description"]', { name: "description", content: description });
     upsertMeta('meta[name="keywords"]', { name: "keywords", content: keywords });
@@ -307,14 +315,14 @@ export function SeoHead({ locale = "id", view, activeProduct, products = [], pro
     upsertMeta('meta[property="og:image"]', { property: "og:image", content: DEFAULT_OG_IMAGE });
     upsertMeta('meta[property="og:image:alt"]', {
       property: "og:image:alt",
-      content: locale === "jp" ? "PaluGada Premiumのプレミアムサービス" : "Palugada Premium - akun premium murah dan terpercaya",
+      content: locale === "jp" ? "PaluGada Premiumのプレミアムサービス" : en ? "Palugada Premium - affordable, trusted premium accounts" : "Palugada Premium - akun premium murah dan terpercaya",
     });
     upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: title });
     upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: description });
     upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: DEFAULT_OG_IMAGE });
     upsertMeta('meta[name="twitter:image:alt"]', {
       name: "twitter:image:alt",
-      content: locale === "jp" ? "PaluGada Premiumのプレミアムサービス" : "Palugada Premium - akun premium murah dan terpercaya",
+      content: locale === "jp" ? "PaluGada Premiumのプレミアムサービス" : en ? "Palugada Premium - affordable, trusted premium accounts" : "Palugada Premium - akun premium murah dan terpercaya",
     });
 
     upsertLink('link[rel="canonical"]', { rel: "canonical", href: canonicalUrl });
@@ -327,6 +335,11 @@ export function SeoHead({ locale = "id", view, activeProduct, products = [], pro
       rel: "alternate",
       hreflang: "ja-JP",
       href: absoluteUrl(jpPath.split("?")[0]),
+    });
+    upsertLink('link[rel="alternate"][hreflang="en"]', {
+      rel: "alternate",
+      hreflang: "en",
+      href: absoluteUrl(getViewPath(view, activeProduct, "", "en")),
     });
     upsertLink('link[rel="alternate"][hreflang="x-default"]', {
       rel: "alternate",

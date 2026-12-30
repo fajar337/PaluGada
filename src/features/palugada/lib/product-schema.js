@@ -1,3 +1,4 @@
+import { englishCatalog } from "./english.js";
 import { getPricingForSelection } from "../constants.js";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_ORIGIN, absoluteUrl, slugifyProduct } from "./seo.js";
 
@@ -136,7 +137,7 @@ function createOffer(product, promos, path, locale, plan = null, option = null) 
   const pricing = getPricingForSelection(product, promos, selection, locale);
   const stock = option?.stock ?? product?.stock;
   const variantSlug = slugifyProduct([plan?.id, option?.id].filter(Boolean).join("-") || "default");
-  const variantName = [product?.name, plan?.name, option?.duration].filter(Boolean).join(" - ");
+  const variantName = [product?.name, plan?.name, option?.duration].filter(Boolean).map((value) => locale === "en" ? englishCatalog(value) : value).join(" - ");
 
   return {
     "@type": "Offer",
@@ -164,15 +165,16 @@ function createProductOffers(product, promos, path, locale) {
 export function createProductStructuredData(product, promos = [], aggregateRating = null, locale = "id") {
   const path = `/${locale}/produk/${slugifyProduct(product.name)}/`;
   const offers = createProductOffers(product, promos, path, locale);
+  const description = product.description || product.tagline;
 
   return {
     "@type": "Product",
     "@id": `${absoluteUrl(path)}#product`,
     name: product.name,
-    description: product.description || product.tagline || `${product.name} dari ${SITE_NAME}`,
+    description: locale === "en" ? englishCatalog(description) || product.name : description || `${product.name} dari ${SITE_NAME}`,
     image: DEFAULT_OG_IMAGE,
     url: absoluteUrl(path),
-    category: product.category || "Layanan digital premium",
+    category: locale === "en" ? englishCatalog(product.category) || "Premium digital services" : product.category || "Layanan digital premium",
     sku: product.id || slugifyProduct(product.name),
     brand: {
       "@type": "Brand",

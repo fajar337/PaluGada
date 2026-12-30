@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { SITE_ORIGIN, slugifyProduct } from "../src/features/palugada/lib/seo.js";
+import { SUPPORTED_LOCALES, SITE_ORIGIN, slugifyProduct } from "../src/features/palugada/lib/seo.js";
 import { loadPublicProducts } from "./product-source.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -14,7 +14,7 @@ const lastModified = new Intl.DateTimeFormat("en-CA", {
 }).format(new Date());
 const sitemapProducts = await loadPublicProducts();
 
-const entries = ["id", "jp"].flatMap((locale) => [
+const entries = SUPPORTED_LOCALES.flatMap((locale) => [
   { path: `/${locale}/`, changefreq: "daily", priority: "1.0" },
   { path: `/${locale}/reseller/daftar/`, changefreq: "monthly", priority: "0.6" },
   ...sitemapProducts.map((product) => ({
